@@ -1642,6 +1642,178 @@
     .hidden { display: none !important; }
 
 
+
+    /* ===== AVATAR PHOTO SUPPORT & LIVE BAC TAB ===== */
+    .avatar { overflow: hidden; }
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 50%;
+    }
+
+    .avatar-upload-btn {
+      position: relative;
+      cursor: pointer;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    .avatar-upload-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--grad-cta);
+      border: 2px solid #0B0914;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+
+    .body-metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .bac-hero-card {
+      position: relative;
+      overflow: hidden;
+      padding: 20px 18px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--grad-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--specular), 0 14px 36px rgba(0, 0, 0, 0.38);
+      margin-bottom: 16px;
+    }
+
+    .bac-gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 4px 0 14px;
+    }
+
+    .bac-gauge-box {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bac-gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .bac-value-big {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .bac-tier-pill {
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .bac-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .bac-stat-box {
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+
+    .bac-stat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .bac-stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .bac-curve-box {
+      padding: 12px 12px 8px;
+      border-radius: 14px;
+      background: rgba(8, 6, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .bac-disclaimer {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .crew-bac-card {
+      position: relative;
+      overflow: hidden;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--grad-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .crew-bac-card.is-alert {
+      border-color: rgba(244, 63, 94, 0.45);
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.14);
+    }
+
+    .crew-bac-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
     /* ===== NYE 2026 LIMITED-TIME EVENT ===== */
     .nye-event-card {
       position: relative;
@@ -2331,7 +2503,9 @@
         refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
         cheers: '<path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/>',
         crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
-        volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>'
+        volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+        pulse: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+        camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'
       };
 
       function svgIcon(name, size) {
@@ -2410,6 +2584,157 @@
         var parts = clean.split(/\s+/).filter(Boolean);
         if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
         return clean.slice(0, 2).toUpperCase();
+      }
+
+      function renderAvatarHtml(user, extraClass, extraStyle) {
+        var u = user || { monogram: 'PR', avatarColor: 'slate', displayName: 'Member' };
+        var cls = 'avatar av-' + (u.avatarColor || 'slate') + (extraClass ? ' ' + extraClass : '');
+        var st = extraStyle ? ' style="' + extraStyle + '"' : '';
+        if (u.avatarPhoto) {
+          return '<div class="' + cls + '"' + st + '><img class="avatar-img" src="' + u.avatarPhoto + '" alt="' + escapeHtml(u.displayName || '') + '" /></div>';
+        }
+        return '<div class="' + cls + '"' + st + '>' + escapeHtml(u.monogram || makeMonogram(u.displayName)) + '</div>';
+      }
+
+      function compressAvatarFile(file, callback) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var size = 128;
+              var canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              var ctx = canvas.getContext('2d');
+              var minSide = Math.min(img.width, img.height);
+              var sx = (img.width - minSide) / 2;
+              var sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              callback(canvas.toDataURL('image/jpeg', 0.78));
+            } catch (e) { callback(null); }
+          };
+          img.onerror = function () { callback(null); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function computeTbwLiters(weightLbs, heightIn, sex) {
+        var w = Number(weightLbs);
+        var h = Number(heightIn);
+        if (!w || w < 60 || w > 500) return null;
+        var weightKg = w * 0.453592;
+        var heightCm = (h && h >= 48 && h <= 90) ? (h * 2.54) : (sex === 'female' ? 164 : 177);
+        var tbw = sex === 'female'
+          ? (-2.097 + 0.1069 * heightCm + 0.2466 * weightKg)
+          : (2.447 - 0.09156 * 23 + 0.1074 * heightCm + 0.3362 * weightKg);
+        return Math.max(22, Math.min(75, Math.round(tbw * 10) / 10));
+      }
+
+      function getBacTier(bac) {
+        if (bac < 0.005) return { label: 'Sober', color: '#4ADE80', bg: 'rgba(74, 222, 128, 0.14)', alert: false };
+        if (bac < 0.04) return { label: 'Chill', color: '#60A5FA', bg: 'rgba(96, 165, 250, 0.16)', alert: false };
+        if (bac < 0.08) return { label: 'Buzzed', color: '#C084FC', bg: 'rgba(192, 132, 252, 0.18)', alert: false };
+        if (bac < 0.14) return { label: 'High Pace', color: '#F472B6', bg: 'rgba(244, 114, 182, 0.20)', alert: false };
+        return { label: 'Check In', color: '#F43F5E', bg: 'rgba(244, 63, 94, 0.24)', alert: true };
+      }
+
+      function formatDurationShort(mins) {
+        if (!mins || mins <= 0) return 'Sober';
+        var h = Math.floor(mins / 60);
+        var m = Math.round(mins % 60);
+        if (h === 0) return '~' + m + 'm';
+        if (m === 0) return '~' + h + 'h';
+        return '~' + h + 'h ' + m + 'm';
+      }
+
+      function computeLiveBAC(user, userLogs, nowDate) {
+        var nowMs = (nowDate || new Date()).getTime();
+        var windowStartMs = nowMs - 18 * 3600 * 1000;
+        var tbw = (user && user.tbwLiters) ? Number(user.tbwLiters)
+          : (user && user.weightLbs ? computeTbwLiters(user.weightLbs, user.heightIn, user.sex) : null);
+        var usingDefault = !tbw;
+        if (!tbw) tbw = 42.0;
+
+        var recent = (userLogs || []).filter(function (l) {
+          var t = new Date(l.timestamp).getTime();
+          return !isNaN(t) && t >= windowStartMs && t <= nowMs + 60000;
+        }).sort(function (a, b) { return new Date(a.timestamp) - new Date(b.timestamp); });
+
+        if (!recent.length) {
+          return {
+            currentBac: 0, peakBac: 0, minutesToSober: 0, soberAtLabel: 'Now',
+            drinksInWindow: 0, usingDefault: usingDefault, tier: getBacTier(0), curve: []
+          };
+        }
+
+        var stepMin = 5;
+        var elimPerStep = 0.015 * (stepMin / 60);
+        var absorbMins = 30;
+        var startMs = Math.min(nowMs, new Date(recent[0].timestamp).getTime());
+        var startMin = Math.floor(startMs / (stepMin * 60000)) * stepMin;
+        var nowMin = Math.round(nowMs / (stepMin * 60000)) * stepMin;
+        var maxFutureMin = nowMin + 14 * 60;
+
+        var drinks = recent.map(function (l) {
+          var std = Number(l.standardDrinks) || (Number(l.quantity) || 1);
+          var tMin = new Date(l.timestamp).getTime() / 60000;
+          return {
+            startMin: tMin,
+            endMin: tMin + absorbMins,
+            totalBac: (std * 14 * 0.806) / (tbw * 10)
+          };
+        });
+
+        var bac = 0, currentBac = 0, peakBac = 0, soberMin = null;
+        var curve = [];
+        for (var m = startMin; m <= maxFutureMin; m += stepMin) {
+          var absorbed = 0;
+          for (var d = 0; d < drinks.length; d++) {
+            var dr = drinks[d];
+            var oStart = Math.max(m, dr.startMin);
+            var oEnd = Math.min(m + stepMin, dr.endMin);
+            if (oEnd > oStart) {
+              absorbed += dr.totalBac * ((oEnd - oStart) / absorbMins);
+            }
+          }
+          bac = Math.max(0, bac + absorbed - elimPerStep);
+          if (bac > peakBac) peakBac = bac;
+          if (m === nowMin) currentBac = bac;
+          if (m >= nowMin) {
+            var offsetMin = m - nowMin;
+            if (offsetMin % 15 === 0) curve.push({ offsetMin: offsetMin, bac: bac });
+            if (soberMin === null && bac <= 0.001) {
+              soberMin = offsetMin;
+              if (offsetMin > 0 && offsetMin % 15 !== 0) curve.push({ offsetMin: offsetMin, bac: 0 });
+              break;
+            }
+          }
+        }
+        if (soberMin === null && currentBac > 0.001) {
+          soberMin = Math.round((currentBac / 0.015) * 60);
+        }
+        if (!soberMin) soberMin = 0;
+
+        var soberAtLabel = 'Now';
+        if (soberMin > 0) {
+          var sDt = new Date(nowMs + soberMin * 60000);
+          soberAtLabel = formatTime(sDt.toISOString());
+        }
+
+        var drinksInWindow = recent.reduce(function (a, l) { return a + (Number(l.quantity) || 1); }, 0);
+        return {
+          currentBac: Math.round(currentBac * 1000) / 1000,
+          peakBac: Math.round(peakBac * 1000) / 1000,
+          minutesToSober: soberMin,
+          soberAtLabel: soberAtLabel,
+          drinksInWindow: drinksInWindow,
+          usingDefault: usingDefault,
+          tier: getBacTier(currentBac),
+          curve: curve
+        };
       }
 
       function pad2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -2625,7 +2950,10 @@
               id: me.id,
               displayName: me.displayName,
               monogram: me.monogram,
-              avatarColor: me.avatarColor
+              avatarColor: me.avatarColor,
+              avatarPhoto: me.avatarPhoto || '',
+              tbwLiters: me.tbwLiters || null,
+              hasBodyMetrics: !!me.hasBodyMetrics
             }, { merge: true }).catch(function () {});
           }
 
@@ -2653,10 +2981,13 @@
               ids.push(m.id);
               var existing = state.users.find(function (u) { return u.id === m.id; });
               if (existing) {
-                if (existing.displayName !== m.displayName || existing.monogram !== m.monogram || existing.avatarColor !== m.avatarColor) {
+                if (existing.displayName !== m.displayName || existing.monogram !== m.monogram || existing.avatarColor !== m.avatarColor || (existing.avatarPhoto || '') !== (m.avatarPhoto || '') || existing.tbwLiters !== (m.tbwLiters || null)) {
                   existing.displayName = m.displayName;
                   existing.monogram = m.monogram;
                   existing.avatarColor = m.avatarColor;
+                  existing.avatarPhoto = m.avatarPhoto || '';
+                  existing.tbwLiters = m.tbwLiters || null;
+                  existing.hasBodyMetrics = !!m.hasBodyMetrics;
                   changed = true;
                 }
               } else {
@@ -2665,6 +2996,9 @@
                   displayName: m.displayName || 'Friend',
                   monogram: m.monogram || makeMonogram(m.displayName || 'F'),
                   avatarColor: m.avatarColor || 'slate',
+                  avatarPhoto: m.avatarPhoto || '',
+                  tbwLiters: m.tbwLiters || null,
+                  hasBodyMetrics: !!m.hasBodyMetrics,
                   groupIds: [group.id],
                   createdAt: new Date().toISOString()
                 });
@@ -2725,7 +3059,10 @@
             id: user.id,
             displayName: user.displayName,
             monogram: user.monogram,
-            avatarColor: user.avatarColor
+            avatarColor: user.avatarColor,
+            avatarPhoto: user.avatarPhoto || '',
+            tbwLiters: user.tbwLiters || null,
+            hasBodyMetrics: !!user.hasBodyMetrics
           }, { merge: true }).catch(function () {});
           this.bindActiveGroup();
         },
@@ -2751,7 +3088,10 @@
               id: user.id,
               displayName: user.displayName,
               monogram: user.monogram,
-              avatarColor: user.avatarColor
+              avatarColor: user.avatarColor,
+              avatarPhoto: user.avatarPhoto || '',
+              tbwLiters: user.tbwLiters || null,
+              hasBodyMetrics: !!user.hasBodyMetrics
             }, { merge: true }).catch(function () {});
             onResult({
               id: data.id || uid('grp'),
@@ -2773,7 +3113,10 @@
               id: user.id,
               displayName: user.displayName,
               monogram: user.monogram,
-              avatarColor: user.avatarColor
+              avatarColor: user.avatarColor,
+              avatarPhoto: user.avatarPhoto || '',
+              tbwLiters: user.tbwLiters || null,
+              hasBodyMetrics: !!user.hasBodyMetrics
             }, { merge: true }).catch(function () {});
         },
 
@@ -3494,7 +3837,7 @@
 
       var ui = {
         tab: 'log',
-        obName: '', obColor: 'amber', obMode: 'create', obGroupName: '2027 Crew', obInviteCode: '',
+        obName: '', obColor: 'amber', obPhoto: '', obHeightFt: '', obHeightIn: '', obWeightLbs: '', obSex: 'male', obMode: 'join', obGroupName: '2027 Crew', obInviteCode: '',
         nlText: '', parsedItems: [], dateMode: 'today', customDateTime: toLocalDateTimeInputValue(new Date()), showAllRecent: false,
         feedSub: 'activity', lbFilter: (toSessionDateKey(new Date()) === '2026-12-31' ? 'nye' : 'total'),
         statsTimeframe: '2027', selectedHeatmapKey: null,
@@ -3636,45 +3979,67 @@
          9. RENDER VIEWS
          ===================================================================== */
       function renderOnboarding() {
-        var previewMono = makeMonogram(ui.obName || 'Blake');
+        var previewMono = makeMonogram(ui.obName || 'You');
+        var previewAvatar = ui.obPhoto
+          ? '<div class="avatar avatar-lg av-' + ui.obColor + '" id="ob-avatar-preview"><img class="avatar-img" src="' + ui.obPhoto + '" alt="Profile" /></div>'
+          : '<div class="avatar avatar-lg av-' + ui.obColor + '" id="ob-avatar-preview">' + escapeHtml(previewMono) + '</div>';
+
         return '' +
           '<div class="onboarding-wrap">' +
             '<div class="brand-mark">' +
               '<div class="brand-icon-hero">' + brandGlassSvg(30, 'obGrad') + '</div>' +
               '<div>' +
                 '<div style="font-size:26px;font-weight:900;letter-spacing:-0.035em;" class="gradient-text">Pour</div>' +
-                '<div style="font-size:12px;color:var(--text-secondary);">2027 Drink Log &amp; Crew Wrapped</div>' +
+                '<div style="font-size:12px;color:var(--text-secondary);">Create your profile &amp; join your crew</div>' +
               '</div>' +
             '</div>' +
-            '<div class="card" style="display:flex;flex-direction:column;gap:16px;">' +
+            '<div class="card" style="display:flex;flex-direction:column;gap:15px;">' +
               '<div style="display:flex;align-items:center;gap:14px;">' +
-                '<div class="avatar avatar-lg av-' + ui.obColor + '" id="ob-avatar-preview">' + escapeHtml(previewMono) + '</div>' +
+                '<button type="button" class="avatar-upload-btn" data-action="trigger-ob-photo" aria-label="Upload profile photo">' +
+                  previewAvatar +
+                  '<span class="avatar-upload-badge">' + svgIcon('camera', 11) + '</span>' +
+                '</button>' +
+                '<input id="ob-photo-file" type="file" accept="image/*" class="hidden" />' +
                 '<div style="flex:1;">' +
                   '<label class="field-label" for="ob-name-input">Display Name</label>' +
                   '<input id="ob-name-input" class="input-box" type="text" maxlength="24" placeholder="Your first name" value="' + escapeHtml(ui.obName) + '" autocomplete="given-name" />' +
                 '</div>' +
               '</div>' +
+              (ui.obPhoto
+                ? '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:-6px;"><span style="font-size:12px;color:var(--text-secondary);">Photo added</span><button type="button" class="btn btn-ghost" data-action="clear-ob-photo" style="min-height:28px;font-size:12px;color:#F472B6;">Use initials instead</button></div>'
+                : '<div><div class="field-label">Initials Tone <span style="color:var(--text-muted);font-weight:500;">(or tap avatar for photo)</span></div><div class="swatch-row">' +
+                    AVATAR_COLORS.map(function (c) {
+                      return '<button type="button" class="swatch-btn av-' + c.key + (ui.obColor === c.key ? ' active' : '') + '" data-action="ob-color" data-color="' + c.key + '" aria-label="' + c.label + '">' +
+                        '<span style="width:16px;height:16px;border-radius:50%;background:' + c.hex + ';"></span></button>';
+                    }).join('') +
+                  '</div></div>') +
+              '<div class="divider" style="margin:2px 0;"></div>' +
               '<div>' +
-                '<div class="field-label">Avatar Tone</div>' +
-                '<div class="swatch-row">' +
-                  AVATAR_COLORS.map(function (c) {
-                    return '<button type="button" class="swatch-btn av-' + c.key + (ui.obColor === c.key ? ' active' : '') + '" data-action="ob-color" data-color="' + c.key + '" aria-label="' + c.label + '">' +
-                      '<span style="width:16px;height:16px;border-radius:50%;background:' + c.hex + ';"></span></button>';
-                  }).join('') +
+                '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+                  '<div class="field-label" style="margin:0;">Body Metrics <span style="color:var(--text-muted);font-weight:500;">(for Live BAC)</span></div>' +
+                  '<div style="display:inline-flex;gap:4px;">' +
+                    '<button type="button" class="filter-pill ' + (ui.obSex === 'male' ? 'active' : '') + '" data-action="ob-sex" data-sex="male" style="min-height:26px;padding:0 10px;font-size:11px;">M</button>' +
+                    '<button type="button" class="filter-pill ' + (ui.obSex === 'female' ? 'active' : '') + '" data-action="ob-sex" data-sex="female" style="min-height:26px;padding:0 10px;font-size:11px;">F</button>' +
+                  '</div>' +
                 '</div>' +
+                '<div class="body-metrics-grid">' +
+                  '<div><input id="ob-ht-ft" class="input-box tabular" type="number" inputmode="numeric" min="4" max="7" placeholder="5 ft" value="' + escapeHtml(ui.obHeightFt) + '" /></div>' +
+                  '<div><input id="ob-ht-in" class="input-box tabular" type="number" inputmode="numeric" min="0" max="11" placeholder="10 in" value="' + escapeHtml(ui.obHeightIn) + '" /></div>' +
+                  '<div><input id="ob-wt-lbs" class="input-box tabular" type="number" inputmode="numeric" min="70" max="450" placeholder="175 lbs" value="' + escapeHtml(ui.obWeightLbs) + '" /></div>' +
+                '</div>' +
+                '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Optional · Kept private and used only to estimate BAC &amp; sober time.</div>' +
               '</div>' +
-              '<div class="divider" style="margin:4px 0;"></div>' +
+              '<div class="divider" style="margin:2px 0;"></div>' +
               '<div class="segmented">' +
-                '<button type="button" class="seg-btn ' + (ui.obMode === 'create' ? 'active' : '') + '" data-action="ob-mode" data-mode="create">Create a Group</button>' +
                 '<button type="button" class="seg-btn ' + (ui.obMode === 'join' ? 'active' : '') + '" data-action="ob-mode" data-mode="join">Join with Code</button>' +
+                '<button type="button" class="seg-btn ' + (ui.obMode === 'create' ? 'active' : '') + '" data-action="ob-mode" data-mode="create">Create a Group</button>' +
               '</div>' +
               (ui.obMode === 'create'
                 ? '<div><label class="field-label" for="ob-group-name">Group Name</label><input id="ob-group-name" class="input-box" type="text" maxlength="32" placeholder="e.g. 2027 Crew" value="' + escapeHtml(ui.obGroupName) + '" /><div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Generates a 6-character invite code you can text to friends.</div></div>'
-                : '<div><label class="field-label" for="ob-invite-code">6-Character Invite Code</label><input id="ob-invite-code" class="input-box tabular" type="text" maxlength="6" placeholder="JAN27X" value="' + escapeHtml(ui.obInviteCode) + '" style="text-transform:uppercase;letter-spacing:0.12em;font-weight:700;" /></div>') +
+                : '<div><label class="field-label" for="ob-invite-code">6-Character Invite Code</label><input id="ob-invite-code" class="input-box tabular" type="text" maxlength="6" placeholder="Enter code" value="' + escapeHtml(ui.obInviteCode) + '" style="text-transform:uppercase;letter-spacing:0.12em;font-weight:700;" /></div>') +
               '<button type="button" class="btn btn-primary btn-full" data-action="ob-submit">' + (ui.obMode === 'create' ? 'Create Group &amp; Start' : 'Join Group &amp; Start') + '</button>' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px;">' +
-                '<button type="button" class="btn btn-ghost" data-action="ob-solo" style="font-size:13px;">Continue Solo</button>' +
-                '<button type="button" class="btn btn-ghost" data-action="load-demo-instant" style="font-size:13px;color:#F472B6;">Load 2027 Demo Data</button>' +
+              '<div style="display:flex;align-items:center;justify-content:center;padding-top:2px;">' +
+                '<button type="button" class="btn btn-ghost" data-action="ob-solo" style="font-size:13px;color:var(--text-secondary);">Continue Solo</button>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -3705,6 +4070,17 @@
                 '<div class="pill-badge ' + (todayCount > 0 ? 'accent' : '') + ((ui.lastLogPulseAt && Date.now() - ui.lastLogPulseAt < 500) ? ' pill-pop' : '') + '">' + svgIcon('glass', 14) + '<span>' + todayCount + ' ' + sessionWord + '</span></div>' +
                 '<button type="button" class="icon-btn" data-action="open-settings" aria-label="Settings">' + svgIcon('settings', 19) + '</button>' +
               '</div>' +
+            '</header>';
+        }
+
+        if (ui.tab === 'live') {
+          return '' +
+            '<header class="top-header">' +
+              '<div class="header-left"><div class="header-text">' +
+                '<h1 class="header-title gradient-text">Live BAC</h1>' +
+                '<div class="header-sub">' + escapeHtml(user.displayName) + ' · Real-Time Pacing &amp; Crew</div>' +
+              '</div></div>' +
+              '<div class="header-actions"><button type="button" class="icon-btn" data-action="open-settings" aria-label="Settings">' + svgIcon('settings', 19) + '</button></div>' +
             '</header>';
         }
 
@@ -3913,6 +4289,139 @@
           '</main>';
       }
 
+      function buildBacCurveSvg(bacInfo) {
+        var pts = bacInfo.curve || [];
+        if (!pts.length || bacInfo.currentBac < 0.002) {
+          return '<div style="font-size:12px;color:var(--text-secondary);text-align:center;padding:12px 0;">Log a drink to see your estimated BAC curve and sober-up timeline.</div>';
+        }
+        var w = 300, h = 76, padL = 6, padR = 6, padT = 10, padB = 18;
+        var maxOffset = Math.max(60, pts[pts.length - 1].offsetMin || 60);
+        var maxBac = Math.max(0.08, bacInfo.peakBac * 1.18);
+        var coords = pts.map(function (p) {
+          var x = padL + ((p.offsetMin / maxOffset) * (w - padL - padR));
+          var y = padT + (1 - Math.min(1, p.bac / maxBac)) * (h - padT - padB);
+          return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+        });
+        var lineD = coords.map(function (c, i) { return (i === 0 ? 'M' : 'L') + c.x + ' ' + c.y; }).join(' ');
+        var baseY = h - padB;
+        var areaD = lineD + ' L' + coords[coords.length - 1].x + ' ' + baseY + ' L' + coords[0].x + ' ' + baseY + ' Z';
+        var midHours = Math.round((maxOffset / 2) / 60 * 10) / 10;
+        var endHours = Math.round((maxOffset / 60) * 10) / 10;
+        return '' +
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="76" style="display:block;overflow:visible;">' +
+            '<defs>' +
+              '<linearGradient id="bacAreaG" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="' + bacInfo.tier.color + '" stop-opacity="0.34"/>' +
+                '<stop offset="100%" stop-color="' + bacInfo.tier.color + '" stop-opacity="0.0"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<line x1="' + padL + '" y1="' + baseY + '" x2="' + (w - padR) + '" y2="' + baseY + '" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>' +
+            '<path d="' + areaD + '" fill="url(#bacAreaG)"/>' +
+            '<path d="' + lineD + '" fill="none" stroke="' + bacInfo.tier.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="' + coords[0].x + '" cy="' + coords[0].y + '" r="3.8" fill="' + bacInfo.tier.color + '" stroke="#080612" stroke-width="1.5"/>' +
+            '<text x="' + padL + '" y="' + (h - 2) + '" fill="#8A889E" font-size="9.5" font-weight="600">Now</text>' +
+            '<text x="' + (w / 2) + '" y="' + (h - 2) + '" fill="#8A889E" font-size="9.5" font-weight="600" text-anchor="middle">+' + midHours + 'h</text>' +
+            '<text x="' + (w - padR) + '" y="' + (h - 2) + '" fill="#4ADE80" font-size="9.5" font-weight="700" text-anchor="end">Sober (+' + endHours + 'h)</text>' +
+          '</svg>';
+      }
+
+      function renderLiveTab() {
+        var me = getCurrentUser();
+        var group = getActiveGroup();
+        var myBac = computeLiveBAC(me, getUserLogs());
+        var radius = 62, circ = 2 * Math.PI * radius;
+        var pct = Math.min(1, myBac.currentBac / 0.20);
+        var dashOffset = circ * (1 - pct);
+
+        var crewHtml = '';
+        if (!group) {
+          crewHtml = '<div class="card empty-state" style="padding:24px 16px;">' +
+            '<div class="empty-icon">' + svgIcon('users', 20) + '</div>' +
+            '<div style="font-weight:700;font-size:15px;">Watch out for your crew</div>' +
+            '<div style="font-size:13px;color:var(--text-secondary);max-width:260px;">Join or create a group to see live estimated BACs and sober-up times for everyone tonight.</div>' +
+            '<button type="button" class="btn btn-secondary" style="margin-top:8px;" data-action="open-group-action">Join / Create Group</button>' +
+          '</div>';
+        } else {
+          var memberSet = {};
+          group.memberIds.forEach(function (id) { memberSet[id] = true; });
+          var members = state.users.filter(function (u) { return memberSet[u.id]; });
+          var crewBacs = members.map(function (u) {
+            var uLogs = state.logs.filter(function (l) { return l.userId === u.id; });
+            return { user: u, bac: computeLiveBAC(u, uLogs) };
+          }).sort(function (a, b) {
+            return (b.bac.currentBac - a.bac.currentBac) || a.user.displayName.localeCompare(b.user.displayName);
+          });
+
+          crewHtml = crewBacs.map(function (item) {
+            var isMe = item.user.id === state.currentUserId;
+            var b = item.bac;
+            var barW = Math.min(100, Math.round((b.currentBac / 0.18) * 100));
+            return '' +
+              '<div class="crew-bac-card ' + (b.tier.alert ? 'is-alert' : '') + '">' +
+                '<div style="display:flex;align-items:center;gap:11px;min-width:0;">' +
+                  '<div class="crew-ring ' + (b.currentBac >= 0.005 ? 'active-tonight' : '') + '">' +
+                    renderAvatarHtml(item.user) +
+                  '</div>' +
+                  '<div style="min-width:0;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                      '<span style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(item.user.displayName) + '</span>' +
+                      (isMe ? '<span class="you-tag">You</span>' : '') +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;gap:6px;margin-top:3px;">' +
+                      '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;color:' + b.tier.color + ';background:' + b.tier.bg + ';">' + b.tier.label + '</span>' +
+                      '<span class="tabular" style="font-size:11.5px;color:var(--text-secondary);">' + (b.minutesToSober > 0 ? 'Sober ' + b.soberAtLabel : 'Baseline') + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="text-align:right;flex-shrink:0;">' +
+                  '<div class="tabular" style="font-size:18px;font-weight:900;color:' + (b.currentBac > 0 ? b.tier.color : 'var(--text-secondary)') + ';">' + b.currentBac.toFixed(3) + '%</div>' +
+                  '<div class="tabular" style="font-size:11px;color:var(--text-secondary);">' + (b.minutesToSober > 0 ? formatDurationShort(b.minutesToSober) : '0 drinks') + '</div>' +
+                '</div>' +
+                '<div class="crew-bac-bar" style="width:' + barW + '%;background:' + b.tier.color + ';"></div>' +
+              '</div>';
+          }).join('');
+        }
+
+        return '' +
+          '<main class="main-view">' +
+            '<section class="section">' +
+              '<div class="bac-hero-card">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">' +
+                  '<div class="eyebrow">Your Estimated BAC</div>' +
+                  '<span class="tabular" style="font-size:11.5px;color:var(--text-secondary);">' + myBac.drinksInWindow + ' drinks (18h)</span>' +
+                '</div>' +
+                '<div class="bac-gauge-wrap">' +
+                  '<div class="bac-gauge-box">' +
+                    '<svg width="152" height="152" viewBox="0 0 152 152" style="transform:rotate(-90deg);">' +
+                      '<defs><linearGradient id="bacRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="45%" stop-color="#A855F7"/><stop offset="100%" stop-color="' + myBac.tier.color + '"/></linearGradient></defs>' +
+                      '<circle cx="76" cy="76" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>' +
+                      '<circle cx="76" cy="76" r="' + radius + '" fill="none" stroke="url(#bacRingG)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + dashOffset.toFixed(1) + '" style="transition:stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1);"/>' +
+                    '</svg>' +
+                    '<div class="bac-gauge-center">' +
+                      '<div class="bac-value-big">' + myBac.currentBac.toFixed(3) + '%</div>' +
+                      '<div class="bac-tier-pill" style="color:' + myBac.tier.color + ';background:' + myBac.tier.bg + ';">' + myBac.tier.label + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="bac-stats-row">' +
+                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Sober In</div><div class="bac-stat-val">' + formatDurationShort(myBac.minutesToSober) + '</div></div>' +
+                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Est. 0.00%</div><div class="bac-stat-val">' + myBac.soberAtLabel + '</div></div>' +
+                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Peak BAC</div><div class="bac-stat-val">' + myBac.peakBac.toFixed(3) + '%</div></div>' +
+                '</div>' +
+                '<div class="bac-curve-box">' + buildBacCurveSvg(myBac) + '</div>' +
+                (myBac.usingDefault
+                  ? '<button type="button" class="btn btn-secondary btn-full" data-action="open-settings" style="margin-bottom:10px;min-height:38px;font-size:12.5px;">Add height &amp; weight in Settings for better accuracy</button>'
+                  : '') +
+                '<div class="bac-disclaimer">Rough estimate only based on logged drinks &amp; timing — never use to decide if you\'re safe to drive.</div>' +
+              '</div>' +
+            '</section>' +
+            '<section class="section">' +
+              '<div class="section-head"><div class="eyebrow">Crew Live Status</div><span style="font-size:11px;color:var(--text-muted);">Updates live</span></div>' +
+              crewHtml +
+            '</section>' +
+          '</main>';
+      }
+
       function renderFeedTab() {
         var group = getActiveGroup();
         if (!group) {
@@ -3950,7 +4459,7 @@
               return '' +
                 '<div class="feed-row">' +
                   '<div class="feed-left">' +
-                    '<div class="avatar av-' + author.avatarColor + '">' + escapeHtml(author.monogram) + '</div>' +
+                    renderAvatarHtml(author) +
                     '<div class="feed-body">' +
                       '<div class="feed-action"><strong>' + escapeHtml(author.displayName) + '</strong> logged <span class="tabular">' + l.quantity + 'x</span> ' + escapeHtml(l.drinkName) + (isNYELog(l) ? '<span class=\"nye-tag\">NYE \'26</span>' : '') + '</div>' +
                       (l.note ? '<div class="feed-note">' + escapeHtml(l.note) + '</div>' : '') +
@@ -3993,7 +4502,7 @@
                   return '' +
                     '<div class="lb-card ' + (idx === 0 && r[metricKey] > 0 ? 'rank-1' : '') + '">' +
                       '<div class="lb-rank ' + (idx === 0 && r[metricKey] > 0 ? 'first' : '') + '">' + (idx === 0 && r[metricKey] > 0 ? svgIcon('crown', 16) : (idx + 1)) + '</div>' +
-                      '<div class="avatar av-' + r.user.avatarColor + '">' + escapeHtml(r.user.monogram) + '</div>' +
+                      renderAvatarHtml(r.user) +
                       '<div class="lb-info">' +
                         '<div class="lb-name">' + escapeHtml(r.user.displayName) + (isMe ? '<span class="you-tag">You</span>' : '') + '</div>' +
                         '<div class="lb-sub">Go-to: ' + escapeHtml(r.topDrink) + '</div>' +
@@ -4015,7 +4524,7 @@
           var cnt = tonightByUser[m.id] || 0;
           return '<div class="crew-pill">' +
             '<div class="crew-ring ' + (cnt > 0 ? 'active-tonight' : '') + '">' +
-              '<div class="avatar av-' + m.avatarColor + '">' + escapeHtml(m.monogram) + '</div>' +
+              renderAvatarHtml(m) +
               (cnt > 0 ? '<span class="crew-count-badge">' + cnt + '</span>' : '') +
             '</div>' +
             '<div class="crew-name">' + escapeHtml(m.displayName) + '</div>' +
@@ -4318,7 +4827,7 @@
                 return '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;">' +
                   '<div style="display:flex;align-items:center;gap:10px;">' +
                     '<span class="tabular" style="font-weight:800;width:18px;color:' + (idx === 0 && r.nyeTotal > 0 ? '#FBBF24' : 'var(--text-secondary)') + ';">' + (idx + 1) + '</span>' +
-                    '<div class="avatar av-' + r.user.avatarColor + '" style="width:30px;height:30px;font-size:11px;">' + escapeHtml(r.user.monogram) + '</div>' +
+                    renderAvatarHtml(r.user, '', 'width:30px;height:30px;font-size:11px;') +
                     '<span style="font-weight:600;font-size:14px;">' + escapeHtml(r.user.displayName) + '</span>' +
                   '</div>' +
                   '<span class="tabular" style="font-weight:800;color:#FEF3C7;">' + r.nyeTotal + ' <span style="font-size:11px;color:var(--text-secondary);font-weight:500;">drinks</span></span>' +
@@ -4342,9 +4851,26 @@
           var user = getCurrentUser(), group = getActiveGroup();
           content = '' +
             '<div class="sheet-header"><h2 class="sheet-title">Settings</h2><button type="button" class="icon-btn" data-action="close-sheet" aria-label="Close">' + svgIcon('x', 18) + '</button></div>' +
-            '<div class="eyebrow" style="margin-bottom:10px;">Profile</div>' +
-            '<div style="display:flex;gap:10px;margin-bottom:12px;"><div style="flex:1;"><label class="field-label" for="set-name">Display Name</label><input id="set-name" class="input-box" type="text" maxlength="24" value="' + escapeHtml(user.displayName) + '" /></div><div style="width:86px;"><label class="field-label" for="set-mono">Monogram</label><input id="set-mono" class="input-box" type="text" maxlength="3" value="' + escapeHtml(user.monogram) + '" style="text-transform:uppercase;text-align:center;font-weight:700;" /></div></div>' +
+            '<div class="eyebrow" style="margin-bottom:10px;">Profile &amp; Live BAC</div>' +
+            '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">' +
+              '<button type="button" class="avatar-upload-btn" data-action="trigger-set-photo" aria-label="Change profile photo">' +
+                renderAvatarHtml(user, 'avatar-lg') +
+                '<span class="avatar-upload-badge">' + svgIcon('camera', 11) + '</span>' +
+              '</button>' +
+              '<input id="set-photo-file" type="file" accept="image/*" class="hidden" />' +
+              '<div style="flex:1;display:flex;gap:8px;">' +
+                '<div style="flex:1;"><label class="field-label" for="set-name">Name</label><input id="set-name" class="input-box" type="text" maxlength="24" value="' + escapeHtml(user.displayName) + '" /></div>' +
+                '<div style="width:74px;"><label class="field-label" for="set-mono">Initials</label><input id="set-mono" class="input-box" type="text" maxlength="3" value="' + escapeHtml(user.monogram) + '" style="text-transform:uppercase;text-align:center;font-weight:700;" /></div>' +
+              '</div>' +
+            '</div>' +
+            (user.avatarPhoto ? '<div style="margin:-4px 0 10px;"><button type="button" class="btn btn-ghost" data-action="clear-set-photo" style="min-height:28px;font-size:12px;color:#F472B6;">Remove photo</button></div>' : '') +
             '<div class="field-group"><div class="swatch-row">' + AVATAR_COLORS.map(function (c) { return '<button type="button" class="swatch-btn av-' + c.key + (user.avatarColor === c.key ? ' active' : '') + '" data-action="set-color" data-color="' + c.key + '" aria-label="' + c.label + '"><span style="width:16px;height:16px;border-radius:50%;background:' + c.hex + ';"></span></button>'; }).join('') + '</div></div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><div class="field-label" style="margin:0;">Height &amp; Weight (BAC)</div><div style="display:inline-flex;gap:4px;"><button type="button" class="filter-pill ' + ((user.sex || 'male') === 'male' ? 'active' : '') + '" data-action="set-sex" data-sex="male" style="min-height:26px;padding:0 10px;font-size:11px;">M</button><button type="button" class="filter-pill ' + (user.sex === 'female' ? 'active' : '') + '" data-action="set-sex" data-sex="female" style="min-height:26px;padding:0 10px;font-size:11px;">F</button></div></div>' +
+            '<div class="body-metrics-grid" style="margin-bottom:12px;">' +
+              '<input id="set-ht-ft" class="input-box tabular" type="number" inputmode="numeric" min="4" max="7" placeholder="5 ft" value="' + (user.heightIn ? Math.floor(user.heightIn / 12) : '') + '" />' +
+              '<input id="set-ht-in" class="input-box tabular" type="number" inputmode="numeric" min="0" max="11" placeholder="10 in" value="' + (user.heightIn ? (user.heightIn % 12) : '') + '" />' +
+              '<input id="set-wt-lbs" class="input-box tabular" type="number" inputmode="numeric" min="70" max="450" placeholder="175 lbs" value="' + (user.weightLbs || '') + '" />' +
+            '</div>' +
             '<button type="button" class="btn btn-secondary btn-full" data-action="save-profile">Save Profile</button>' +
             '<div class="divider"></div>' +
             '<div class="eyebrow" style="margin-bottom:10px;">Group &amp; Feedback</div>' +
@@ -4365,15 +4891,15 @@
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary" data-action="export-json">' + svgIcon('download', 15) + '<span>Export JSON</span></button><button type="button" class="btn btn-secondary" data-action="trigger-import">' + svgIcon('upload', 15) + '<span>Import JSON</span></button></div>' +
             '<input id="import-json-file" type="file" accept="application/json" class="hidden" />' +
             '<div class="divider"></div>' +
-            '<div class="eyebrow" style="margin-bottom:10px;">Testing &amp; Launch Controls</div>' +
-            '<div style="display:flex;flex-direction:column;gap:8px;"><button type="button" class="btn btn-primary btn-full" data-action="load-demo">' + svgIcon('sparkles', 16) + '<span>Load Demo Data (Full Year + 4 Friends)</span></button><button type="button" class="btn btn-danger btn-full" data-action="open-reset-confirm">' + svgIcon('refresh', 16) + '<span>Clear All Data / Reset for Jan 1</span></button></div>';
+            '<div class="eyebrow" style="margin-bottom:10px;">Reset Controls</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;"><button type="button" class="btn btn-danger btn-full" data-action="open-reset-confirm">' + svgIcon('refresh', 16) + '<span>Clear All Data / Reset</span></button></div>';
         }
 
         return '<div class="sheet-backdrop" data-action="backdrop-close"><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-handle"></div>' + content + '</div></div>';
       }
 
       function renderBottomNav() {
-        var tabs = [{ id: 'log', label: 'Log', icon: 'glass' }, { id: 'feed', label: 'Feed', icon: 'users' }, { id: 'stats', label: 'Stats', icon: 'chart' }, { id: 'wrapped', label: 'Wrapped', icon: 'layers' }];
+        var tabs = [{ id: 'log', label: 'Log', icon: 'glass' }, { id: 'live', label: 'Live', icon: 'pulse' }, { id: 'feed', label: 'Feed', icon: 'users' }, { id: 'stats', label: 'Stats', icon: 'chart' }, { id: 'wrapped', label: 'Wrapped', icon: 'layers' }];
         return '<nav class="bottom-nav" aria-label="Main navigation">' + tabs.map(function (t) {
           return '<button type="button" class="nav-tab ' + (ui.tab === t.id ? 'active' : '') + '" data-action="nav-tab" data-tab="' + t.id + '"><span class="nav-indicator"></span>' + svgIcon(t.icon, 20) + '<span>' + t.label + '</span></button>';
         }).join('') + '</nav>';
@@ -4407,7 +4933,7 @@
         if (!getCurrentUser()) {
           root.innerHTML = renderOnboarding() + renderToast();
         } else {
-          var tabView = ui.tab === 'log' ? renderLogTab() : ui.tab === 'feed' ? renderFeedTab() : ui.tab === 'stats' ? renderStatsTab() : renderWrappedTab();
+          var tabView = ui.tab === 'log' ? renderLogTab() : ui.tab === 'live' ? renderLiveTab() : ui.tab === 'feed' ? renderFeedTab() : ui.tab === 'stats' ? renderStatsTab() : renderWrappedTab();
           var hdrHtml = renderHeader();
           if (ui.tabTransition) {
             tabView = tabView.replace('<main class="main-view">', '<main class="main-view page-' + ui.tabTransition + '">');
@@ -4433,7 +4959,17 @@
       function completeOnboarding(mode) {
         var name = (ui.obName || '').trim() || 'Blake';
         var userId = uid('usr');
-        var user = { id: userId, displayName: name, monogram: makeMonogram(name), avatarColor: ui.obColor, groupIds: [], createdAt: new Date().toISOString() };
+        var ft = Number(ui.obHeightFt) || 0, inc = Number(ui.obHeightIn) || 0;
+        var heightIn = ft > 0 ? (ft * 12 + inc) : null;
+        var weightLbs = Number(ui.obWeightLbs) || null;
+        var sex = ui.obSex || 'male';
+        var tbw = computeTbwLiters(weightLbs, heightIn, sex);
+        var user = {
+          id: userId, displayName: name, monogram: makeMonogram(name), avatarColor: ui.obColor,
+          avatarPhoto: ui.obPhoto || '', heightIn: heightIn, weightLbs: weightLbs, sex: sex,
+          tbwLiters: tbw, hasBodyMetrics: !!tbw,
+          groupIds: [], createdAt: new Date().toISOString()
+        };
         var activeGroupId = null;
 
         if (mode === 'create') {
@@ -4486,9 +5022,12 @@
         if (t.id === 'ob-name-input') {
           ui.obName = t.value;
           var av = document.getElementById('ob-avatar-preview');
-          if (av) av.textContent = makeMonogram(ui.obName || 'Blake');
+          if (av && !ui.obPhoto) av.textContent = makeMonogram(ui.obName || 'You');
         } else if (t.id === 'ob-group-name') ui.obGroupName = t.value;
         else if (t.id === 'ob-invite-code') { ui.obInviteCode = t.value.toUpperCase(); t.value = ui.obInviteCode; }
+        else if (t.id === 'ob-ht-ft') ui.obHeightFt = t.value;
+        else if (t.id === 'ob-ht-in') ui.obHeightIn = t.value;
+        else if (t.id === 'ob-wt-lbs') ui.obWeightLbs = t.value;
         else if (t.id === 'nl-input') { ui.nlText = t.value; ui.parsedItems = parseNaturalDrinkInput(ui.nlText); render(); }
         else if (t.id === 'custom-dt-input') ui.customDateTime = t.value;
       });
@@ -4507,6 +5046,25 @@
       });
 
       document.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'ob-photo-file' && e.target.files && e.target.files[0]) {
+          compressAvatarFile(e.target.files[0], function (dataUrl) {
+            if (dataUrl) { ui.obPhoto = dataUrl; render(); }
+          });
+          return;
+        }
+        if (e.target && e.target.id === 'set-photo-file' && e.target.files && e.target.files[0]) {
+          compressAvatarFile(e.target.files[0], function (dataUrl) {
+            var curUp = getCurrentUser();
+            if (dataUrl && curUp) {
+              curUp.avatarPhoto = dataUrl;
+              saveState();
+              CloudSync.syncProfile(curUp);
+              render();
+              showToast('Profile photo updated');
+            }
+          });
+          return;
+        }
         if (e.target && e.target.id === 'import-json-file') {
           var file = e.target.files && e.target.files[0];
           if (!file) return;
@@ -4546,6 +5104,28 @@
 
         switch (action) {
           case 'ob-color': ui.obColor = el.getAttribute('data-color'); render(); break;
+          case 'ob-sex': ui.obSex = el.getAttribute('data-sex'); render(); break;
+          case 'trigger-ob-photo': { var opf = document.getElementById('ob-photo-file'); if (opf) opf.click(); break; }
+          case 'clear-ob-photo': ui.obPhoto = ''; render(); break;
+          case 'trigger-set-photo': { var spf = document.getElementById('set-photo-file'); if (spf) spf.click(); break; }
+          case 'clear-set-photo': {
+            var cuP = getCurrentUser();
+            if (cuP) { cuP.avatarPhoto = ''; saveState(); CloudSync.syncProfile(cuP); render(); }
+            break;
+          }
+          case 'set-sex': {
+            var cuS = getCurrentUser();
+            if (cuS) {
+              cuS.sex = el.getAttribute('data-sex');
+              var sft = document.getElementById('set-ht-ft'), sin = document.getElementById('set-ht-in'), swt = document.getElementById('set-wt-lbs');
+              if (sft && Number(sft.value) > 0) cuS.heightIn = Number(sft.value) * 12 + (Number(sin && sin.value) || 0);
+              if (swt && Number(swt.value) > 0) cuS.weightLbs = Number(swt.value);
+              cuS.tbwLiters = computeTbwLiters(cuS.weightLbs, cuS.heightIn, cuS.sex);
+              cuS.hasBodyMetrics = !!cuS.tbwLiters;
+              saveState(); CloudSync.syncProfile(cuS); render();
+            }
+            break;
+          }
           case 'ob-mode': ui.obMode = el.getAttribute('data-mode'); render(); break;
           case 'ob-submit': completeOnboarding(ui.obMode); break;
           case 'ob-solo': completeOnboarding('solo'); break;
@@ -4560,7 +5140,7 @@
               window.scrollTo({ top: 0, behavior: 'smooth' });
               break;
             }
-            var tabOrder = { log: 0, feed: 1, stats: 2, wrapped: 3 };
+            var tabOrder = { log: 0, live: 1, feed: 2, stats: 3, wrapped: 4 };
             ui.tabTransition = (tabOrder[nextTab] || 0) >= (tabOrder[ui.tab] || 0) ? 'slide-next' : 'slide-prev';
             ui.tab = nextTab;
             window.scrollTo({ top: 0, behavior: 'instant' });
@@ -4738,6 +5318,14 @@
               var sm = (document.getElementById('set-mono').value || '').trim().toUpperCase();
               if (sn) curU.displayName = sn;
               curU.monogram = sm || makeMonogram(curU.displayName);
+              var sft2 = document.getElementById('set-ht-ft'), sin2 = document.getElementById('set-ht-in'), swt2 = document.getElementById('set-wt-lbs');
+              var ftVal = sft2 ? (Number(sft2.value) || 0) : 0;
+              var inVal = sin2 ? (Number(sin2.value) || 0) : 0;
+              var wtVal = swt2 ? (Number(swt2.value) || 0) : 0;
+              curU.heightIn = ftVal > 0 ? (ftVal * 12 + inVal) : null;
+              curU.weightLbs = wtVal > 0 ? wtVal : null;
+              curU.tbwLiters = computeTbwLiters(curU.weightLbs, curU.heightIn, curU.sex || 'male');
+              curU.hasBodyMetrics = !!curU.tbwLiters;
               saveState(); CloudSync.syncProfile(curU); render(); showToast('Profile updated');
             }
             break;
@@ -4819,6 +5407,9 @@
         var subEl = document.getElementById('nye-countdown-sub');
         if (subEl) subEl.textContent = info.sub;
       }, 1000);
+      setInterval(function () {
+        if (ui.tab === 'live' && !ui.sheet && !ui.wrappedDeck) render();
+      }, 30000);
     })();
   </script>
 </body>
