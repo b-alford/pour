@@ -1952,7 +1952,7 @@
       color: #FDE68A;
     }
 
-    /* ===== CINEMATIC 2-SECOND LAUNCH SPLASH TRANSITION ===== */
+    /* ===== LAUNCH SPLASH ===== */
     #pour-splash {
       position: fixed;
       inset: 0;
@@ -1983,7 +1983,7 @@
       background: conic-gradient(from 0deg, rgba(59, 130, 246, 0.18), rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.26), rgba(244, 63, 94, 0.20), rgba(59, 130, 246, 0.18));
       filter: blur(64px);
       opacity: 0;
-      animation: splashConicIn 2.2s ease-out forwards;
+      animation: splashConicIn 3.63s ease-out forwards;
       pointer-events: none;
     }
 
@@ -1996,7 +1996,7 @@
       filter: blur(34px);
       opacity: 0;
       transform: scale(0.45);
-      animation: splashGlowIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+      animation: splashGlowIn 2.47s cubic-bezier(0.16, 1, 0.3, 1) 0.20s forwards;
       pointer-events: none;
     }
 
@@ -2008,7 +2008,7 @@
       border: 1.5px solid rgba(236, 72, 153, 0.6);
       opacity: 0;
       transform: scale(0.65);
-      animation: splashRingPulse 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+      animation: splashRingPulse 2.06s cubic-bezier(0.16, 1, 0.3, 1) 0.91s forwards;
       pointer-events: none;
     }
 
@@ -2020,7 +2020,7 @@
       border: 1px solid rgba(139, 92, 246, 0.5);
       opacity: 0;
       transform: scale(0.65);
-      animation: splashRingPulse 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards;
+      animation: splashRingPulse 2.23s cubic-bezier(0.16, 1, 0.3, 1) 1.45s forwards;
       pointer-events: none;
     }
 
@@ -2039,7 +2039,7 @@
       background: #FBCFE8;
       box-shadow: 0 0 8px rgba(236, 72, 153, 0.85);
       opacity: 0;
-      animation: splashSparkFloat 1.8s ease-out forwards;
+      animation: splashSparkFloat 2.97s ease-out forwards;
     }
 
     .splash-emblem {
@@ -2056,25 +2056,25 @@
       justify-content: center;
       opacity: 0;
       transform: scale(0.72) translateY(14px);
-      animation: splashEmblemIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+      animation: splashEmblemIn 1.19s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
     }
 
     .splash-glass-outline {
       stroke-dasharray: 120;
       stroke-dashoffset: 120;
-      animation: splashDrawGlass 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+      animation: splashDrawGlass 1.12s cubic-bezier(0.22, 1, 0.36, 1) 0.20s forwards;
     }
 
     .splash-stream {
       stroke-dasharray: 28;
       stroke-dashoffset: 28;
       opacity: 0;
-      animation: splashStreamPour 0.82s cubic-bezier(0.4, 0, 0.2, 1) 0.24s forwards;
+      animation: splashStreamPour 1.35s cubic-bezier(0.4, 0, 0.2, 1) 0.40s forwards;
     }
 
     .splash-liquid {
       transform: translateY(25px);
-      animation: splashLiquidRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
+      animation: splashLiquidRise 1.73s cubic-bezier(0.22, 1, 0.36, 1) 0.59s forwards;
     }
 
     .splash-wave-front {
@@ -2086,10 +2086,10 @@
       animation: splashWaveDriftBack 1.7s ease-in-out infinite alternate;
     }
 
-    .splash-bub-1 { opacity: 0; animation: splashBubRise 0.85s ease-out 0.78s forwards; }
-    .splash-bub-2 { opacity: 0; animation: splashBubRise 0.85s ease-out 0.96s forwards; }
-    .splash-bub-3 { opacity: 0; animation: splashBubRise 0.85s ease-out 1.12s forwards; }
-    .splash-bub-4 { opacity: 0; animation: splashBubRise 0.80s ease-out 1.28s forwards; }
+    .splash-bub-1 { opacity: 0; animation: splashBubRise 1.40s ease-out 1.29s forwards; }
+    .splash-bub-2 { opacity: 0; animation: splashBubRise 1.40s ease-out 1.58s forwards; }
+    .splash-bub-3 { opacity: 0; animation: splashBubRise 1.40s ease-out 1.85s forwards; }
+    .splash-bub-4 { opacity: 0; animation: splashBubRise 1.32s ease-out 2.11s forwards; }
 
     .splash-wordmark {
       position: relative;
@@ -2105,7 +2105,7 @@
       opacity: 0;
       transform: translateY(14px);
       filter: blur(6px);
-      animation: splashWordIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards, splashShimmer 1.45s ease 0.78s forwards;
+      animation: splashWordIn 1.12s cubic-bezier(0.22, 1, 0.36, 1) 1.02s forwards, splashShimmer 2.39s ease 1.29s forwards;
     }
 
     .splash-pill {
@@ -2123,7 +2123,7 @@
       color: #E9D5FF;
       opacity: 0;
       transform: translateY(8px);
-      animation: splashTextIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.94s forwards;
+      animation: splashTextIn 0.92s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
     }
 
     .splash-progress-track {
@@ -2136,7 +2136,7 @@
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
       opacity: 0;
-      animation: splashTextIn 0.4s ease 0.75s forwards;
+      animation: splashTextIn 0.66s ease 1.24s forwards;
     }
 
     .splash-progress-bar {
@@ -2144,7 +2144,7 @@
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, #3B82F6, #8B5CF6, #EC4899, #F43F5E);
-      animation: splashProgressFill 1.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+      animation: splashProgressFill 3.05s cubic-bezier(0.22, 1, 0.36, 1) 0.17s forwards;
     }
 
     @keyframes splashConicIn {
@@ -2245,6 +2245,84 @@
         transition: none !important;
       }
     }
+    /* Member profiles */
+    [data-action="member"] { cursor: pointer; }
+    [data-action="member"]:focus-visible { outline: 2px solid #C4B5FD; outline-offset: -2px; }
+    [data-action="member"]:active .avatar { transform: scale(.94); }
+    .lb-name, .member-standing { overflow-wrap: anywhere; }
+    .member-standing > :last-child { flex: none; }
+    body:has(#member-profile[open]) { overflow: hidden; }
+    #member-profile {
+      width: min(100%, 480px);
+      max-width: 100%;
+      max-height: min(92dvh, 920px);
+      margin: auto auto 0;
+      padding: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px 26px 0 0;
+      background: #0D0B17;
+      color: var(--text-primary);
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    #member-profile::backdrop { background: rgba(3, 2, 9, .76); backdrop-filter: blur(6px); }
+    @media (prefers-reduced-motion: no-preference) {
+      #member-profile[open] { animation: revealMember .32s cubic-bezier(.22,1,.36,1); }
+      @keyframes revealMember { from { opacity: 0; transform: translateY(48px); } }
+    }
+    .member-cover {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 28% 0%, #503468, transparent 80%), #211B38;
+      padding: 24px 16px 20px;
+      text-align: center;
+    }
+    .member-cover::after, .member-photo {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(9px);
+      transform: scale(1.15);
+    }
+    .member-cover::after {
+      content: "";
+      filter: none;
+      background: linear-gradient(#0D0B1733, #0D0B17 94%);
+    }
+    .member-cover .avatar {
+      margin: auto;
+      width: 84px;
+      height: 84px;
+      font-size: 26px;
+      box-shadow: 0 0 0 3px #FFFFFF55, 0 6px 24px #0005;
+    }
+    .member-cover h2 { margin: 12px 0 2px; font-size: 24px; letter-spacing: -.03em; }
+    .member-cover small { color: var(--text-secondary); font-size: 13px; }
+    .member-close {
+      position: sticky;
+      top: 12px;
+      float: right;
+      z-index: 2;
+      margin: 12px 12px -60px 0;
+      background: #100E1EEB;
+    }
+    .member-content { padding: 0 14px calc(16px + var(--safe-bottom)); }
+    #member-profile { overflow-wrap: anywhere; }
+    #member-profile .seg-btn { min-height: 42px; font-size: 12px; padding: 0 2px; }
+    .member-totals { display: grid; grid-template-columns: repeat(3, 1fr); margin: 22px 0; text-align: center; }
+    .member-totals div + div { border-left: 1px solid var(--border-subtle); }
+    .member-totals strong { display: block; font-size: clamp(21px, 6vw, 27px); color: var(--text-primary); }
+    .member-totals div { font-size: 12px; color: var(--text-secondary); }
+    #member-profile .section { margin-bottom: 14px; }
+    #member-profile .top-drink-head > :last-child { flex: none; }
+    #member-profile .section-head { flex-wrap: wrap; }
+    #member-profile .donut-wrap { flex-wrap: wrap; justify-content: center; }
+    #member-profile .donut-legend { min-width: 160px; }
+    #member-profile .empty-state { color: var(--text-secondary); margin-top: 18px; }
   </style>
 </head>
 <body>
@@ -2256,18 +2334,19 @@
   <div class="grain-overlay" aria-hidden="true"></div>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div id="app"></div>
+  <dialog id="member-profile" aria-labelledby="member-name"></dialog>
   <div id="pour-splash" role="presentation" aria-hidden="true">
     <div class="splash-conic"></div>
     <div class="splash-glow"></div>
     <div class="splash-ring"></div>
     <div class="splash-ring-2"></div>
     <div class="splash-sparks">
-      <span class="splash-spark" style="left:28%;top:58%;animation-delay:0.25s;"></span>
-      <span class="splash-spark" style="left:72%;top:54%;animation-delay:0.45s;background:#BFDBFE;"></span>
-      <span class="splash-spark" style="left:40%;top:66%;animation-delay:0.65s;background:#DDD6FE;"></span>
-      <span class="splash-spark" style="left:62%;top:62%;animation-delay:0.85s;"></span>
-      <span class="splash-spark" style="left:33%;top:42%;animation-delay:1.05s;background:#FDA4AF;"></span>
-      <span class="splash-spark" style="left:68%;top:40%;animation-delay:1.18s;background:#C4B5FD;"></span>
+      <span class="splash-spark" style="left:28%;top:58%;animation-delay:0.41s;"></span>
+      <span class="splash-spark" style="left:72%;top:54%;animation-delay:0.74s;background:#BFDBFE;"></span>
+      <span class="splash-spark" style="left:40%;top:66%;animation-delay:1.07s;background:#DDD6FE;"></span>
+      <span class="splash-spark" style="left:62%;top:62%;animation-delay:1.40s;"></span>
+      <span class="splash-spark" style="left:33%;top:42%;animation-delay:1.73s;background:#FDA4AF;"></span>
+      <span class="splash-spark" style="left:68%;top:40%;animation-delay:1.95s;background:#C4B5FD;"></span>
     </div>
     <div class="splash-emblem">
       <svg width="56" height="56" viewBox="0 0 44 44" fill="none" aria-hidden="true">
@@ -2334,7 +2413,8 @@
       }
       splash.addEventListener('click', dismissSplash);
       splash.addEventListener('touchstart', dismissSplash, { passive: true });
-      setTimeout(dismissSplash, 1980);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) splash.remove();
+      else setTimeout(dismissSplash, 3400);
     })();
   </script>
 
@@ -2618,10 +2698,10 @@
 
       function renderAvatarHtml(user, extraClass, extraStyle) {
         var u = user || { monogram: 'PR', avatarColor: 'slate', displayName: 'Member' };
-        var cls = 'avatar av-' + (u.avatarColor || 'slate') + (extraClass ? ' ' + extraClass : '');
+        var cls = 'avatar av-' + escapeHtml(u.avatarColor || 'slate') + (extraClass ? ' ' + extraClass : '');
         var st = extraStyle ? ' style="' + extraStyle + '"' : '';
         if (u.avatarPhoto) {
-          return '<div class="' + cls + '"' + st + '><img class="avatar-img" src="' + u.avatarPhoto + '" alt="' + escapeHtml(u.displayName || '') + '" /></div>';
+          return '<div class="' + cls + '"' + st + '><img class="avatar-img" src="' + escapeHtml(u.avatarPhoto) + '" alt="' + escapeHtml(u.displayName || '') + '" /></div>';
         }
         return '<div class="' + cls + '"' + st + '>' + escapeHtml(u.monogram || makeMonogram(u.displayName)) + '</div>';
       }
@@ -4387,7 +4467,7 @@
             var b = item.bac;
             var barW = Math.min(100, Math.round((b.currentBac / 0.18) * 100));
             return '' +
-              '<div class="crew-bac-card ' + (b.tier.alert ? 'is-alert' : '') + '">' +
+              '<div' + memberLink(item.user) + ' class="crew-bac-card ' + (b.tier.alert ? 'is-alert' : '') + '">' +
                 '<div style="display:flex;align-items:center;gap:11px;min-width:0;">' +
                   '<div class="crew-ring ' + (b.currentBac >= 0.005 ? 'active-tonight' : '') + '">' +
                     renderAvatarHtml(item.user) +
@@ -4489,7 +4569,7 @@
               var cheersCount = Array.isArray(l.cheersUserIds) ? l.cheersUserIds.length : 0;
               return '' +
                 '<div class="feed-row">' +
-                  '<div class="feed-left">' +
+                  '<div' + memberLink(author) + ' class="feed-left">' +
                     renderAvatarHtml(author) +
                     '<div class="feed-body">' +
                       '<div class="feed-action"><strong>' + escapeHtml(author.displayName) + '</strong> logged <span class="tabular">' + l.quantity + 'x</span> ' + escapeHtml(l.drinkName) + (isNYELog(l) ? '<span class=\"nye-tag\">NYE \'26</span>' : '') + '</div>' +
@@ -4531,7 +4611,7 @@
                   var isMe = r.user.id === state.currentUserId;
                   var barW = Math.max(6, Math.round((r[metricKey] / maxMetric) * 100));
                   return '' +
-                    '<div class="lb-card ' + (idx === 0 && r[metricKey] > 0 ? 'rank-1' : '') + '">' +
+                    '<div' + memberLink(r.user) + ' class="lb-card ' + (idx === 0 && r[metricKey] > 0 ? 'rank-1' : '') + '">' +
                       '<div class="lb-rank ' + (idx === 0 && r[metricKey] > 0 ? 'first' : '') + '">' + (idx === 0 && r[metricKey] > 0 ? svgIcon('crown', 16) : (idx + 1)) + '</div>' +
                       renderAvatarHtml(r.user) +
                       '<div class="lb-info">' +
@@ -4553,7 +4633,7 @@
         });
         var crewStripHtml = '<div class="crew-strip">' + gStats.members.map(function (m) {
           var cnt = tonightByUser[m.id] || 0;
-          return '<div class="crew-pill">' +
+          return '<div' + memberLink(m) + ' class="crew-pill">' +
             '<div class="crew-ring ' + (cnt > 0 ? 'active-tonight' : '') + '">' +
               renderAvatarHtml(m) +
               (cnt > 0 ? '<span class="crew-count-badge">' + cnt + '</span>' : '') +
@@ -4599,7 +4679,7 @@
             '<div class="donut-legend">' +
               entries.slice(0, 5).map(function (e) {
                 return '<div class="donut-legend-row">' +
-                  '<span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;"><span class="cat-dot cat-' + e.cat + '"></span>' + e.cat + '</span>' +
+                  '<span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;"><span class="cat-dot cat-' + escapeHtml(e.cat) + '"></span>' + escapeHtml(e.cat) + '</span>' +
                   '<span class="tabular" style="color:var(--text-secondary);"><strong style="color:var(--text-primary);">' + e.pct + '%</strong> (' + e.count + ')</span>' +
                 '</div>';
               }).join('') +
@@ -4642,15 +4722,108 @@
           '<div class="hm-legend"><span>Less</span><span class="hm-swatch" style="background:#151224;"></span><span class="hm-swatch" style="background:#3B2366;"></span><span class="hm-swatch" style="background:#7E22CE;"></span><span class="hm-swatch" style="background:#DB2777;"></span><span class="hm-swatch" style="background:#F43F5E;"></span><span>More</span></div>';
       }
 
+      // The dialog lives outside #app so a live update doesn't replace the open panel.
+      var lastMemberHtml = '';
+      var memberDialog = document.getElementById('member-profile');
+
+      function memberLink(user) {
+        var group = getActiveGroup();
+        if (!group || !user.id || group.memberIds.indexOf(user.id) === -1) return '';
+        return ' role="button" tabindex="0" aria-haspopup="dialog" data-action="member" data-member="' +
+          escapeHtml(user.id) + '" aria-label="View stats for ' + escapeHtml(user.displayName) + '"';
+      }
+
+      function renderMember(id, period) {
+        var group = getActiveGroup();
+        var user = getUserById(id);
+        if (!group || !user.id || group.memberIds.indexOf(id) === -1 ||
+            (memberDialog.open && memberDialog.dataset.group !== group.id)) {
+          memberDialog.close();
+          return;
+        }
+        var logs = state.logs.filter(function (log) {
+          return log.groupId === group.id && log.userId === id;
+        });
+        var s = computeUserAnalytics(logs, period);
+        var periods = [['30d', 'Last 30 days'], ['2027', '2027'], ['all', 'All time']];
+        var html = '<button type="button" class="icon-btn member-close" data-action="member-close" aria-label="Close profile">' + svgIcon('x', 18) + '</button>' +
+          '<header class="member-cover">' +
+            (user.avatarPhoto ? '<img class="member-photo" alt="" src="' + escapeHtml(user.avatarPhoto) + '">' : '') +
+            renderAvatarHtml(user) +
+            '<h2 id="member-name">' + escapeHtml(user.displayName) + '</h2>' +
+            '<small>Shared with ' + escapeHtml(group.name) + '</small>' +
+          '</header>' +
+          '<div class="member-content"><div class="segmented" role="group" aria-label="Profile date range">' +
+            periods.map(function (p) {
+              return '<button type="button" class="seg-btn' + (period === p[0] ? ' active' : '') +
+                '" data-action="member-period" data-tf="' + p[0] + '" aria-pressed="' + (period === p[0]) + '">' + p[1] + '</button>';
+            }).join('') +
+          '</div>' +
+          (s.totalDrinks ?
+            '<div class="member-totals tabular">' +
+              '<div><strong>' + s.totalDrinks + '</strong>Drinks</div>' +
+              '<div><strong>' + s.activeDays + '</strong>Active days</div>' +
+              '<div><strong>' + s.totalStd + '</strong>Std. drinks</div>' +
+            '</div>' +
+            renderTopDrinks(s) + renderWeekChart(s) +
+            '<section class="section card"><div class="section-head"><div class="eyebrow">Category mix</div></div>' +
+              buildCategoryDonutHtml(s.byCategory, s.totalDrinks) + '</section>'
+            : '<div class="card empty-state">No drinks shared with this group in this period.</div>') +
+          '</div>';
+        if (memberDialog.open && lastMemberHtml === html) return;
+        var previous = memberDialog.querySelector(':focus');
+        var isPeriod = previous && previous.dataset.action === 'member-period';
+        var scroll = memberDialog.open ? memberDialog.scrollTop : 0;
+        memberDialog.dataset.group = group.id;
+        memberDialog.dataset.member = id;
+        memberDialog.dataset.period = period;
+        lastMemberHtml = html;
+        memberDialog.innerHTML = html;
+        if (!memberDialog.open) memberDialog.showModal();
+        memberDialog.querySelector(isPeriod ? '.seg-btn.active' : '.member-close').focus({ preventScroll: true });
+        memberDialog.scrollTop = scroll;
+      }
+
+      memberDialog.addEventListener('click', function (event) {
+        if (event.target === memberDialog && event.clientY < memberDialog.getBoundingClientRect().top) memberDialog.close();
+      });
+      memberDialog.addEventListener('close', function () {
+        memberDialog.replaceChildren();
+        lastMemberHtml = '';
+      });
+
+      function renderWeekChart(s) {
+        var maxDow = Math.max(1, Math.max.apply(null, s.byDow));
+        return '' +
+            '<section class="section"><div class="card"><div class="section-head"><div class="eyebrow">By Day of Week</div>' +
+              (s.crownDowIdx !== -1 ? '<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#F472B6;">' + svgIcon('crown', 13) + 'Crown Day: ' + DOW_SHORT[s.crownDowIdx] + '</span>' : '<span style="font-size:12px;color:var(--text-muted);">No data yet</span>') +
+              '</div><div class="bar-chart">' +
+              s.byDow.map(function (val, idx) {
+                var pct = Math.round((val / maxDow) * 100), isPeak = idx === s.crownDowIdx && val > 0;
+                return '<div class="bar-col"><div class="bar-val ' + (isPeak ? 'peak' : '') + '">' + val + '</div><div class="bar-track"><div class="bar-fill ' + (isPeak ? 'peak' : '') + '" style="height:' + Math.max(val > 0 ? 6 : 2, pct) + '%;"></div></div><div class="bar-lbl ' + (isPeak ? 'peak' : '') + '">' + DOW_SHORT[idx] + '</div></div>';
+              }).join('') +
+            '</div></div></section>';
+      }
+
+      function renderTopDrinks(s) {
+        var maxTopDrink = s.topDrinks.length ? Math.max(1, s.topDrinks[0].count) : 1;
+        return '' +
+            '<section class="section"><div class="card"><div class="section-head"><div class="eyebrow">Top Drinks</div><span class="tabular" style="font-size:12px;color:var(--text-secondary);">' + s.topDrinks.length + ' unique</span></div>' +
+              (s.topDrinks.length === 0 ? '<div style="font-size:13px;color:var(--text-secondary);padding:12px 0;">Log your first drink to see your top pours ranked here.</div>'
+                : s.topDrinks.slice(0, 6).map(function (d) {
+                    var w = Math.max(4, Math.round((d.count / maxTopDrink) * 100));
+                    return '<div class="top-drink-row"><div class="top-drink-head"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;"><span class="cat-dot cat-' + escapeHtml(d.category) + '"></span>' + escapeHtml(d.name) + '</span><span class="tabular" style="font-size:13px;color:var(--text-secondary);"><strong style="color:var(--text-primary);">' + d.count + '</strong> · ' + d.pct + '%</span></div><div class="top-drink-bar-bg"><div class="top-drink-bar-fg" style="width:' + w + '%;"></div></div></div>';
+                  }).join('')) +
+            '</div></section>';
+      }
+
       function renderStatsTab() {
         var allMyLogs = getUserLogs();
         var nyeMyLogs = allMyLogs.filter(isNYELog);
         var userLogs = ui.statsTimeframe === 'all' ? allMyLogs : get2027Logs(allMyLogs);
         var s = computeUserAnalytics(userLogs, ui.statsTimeframe);
         var year2027 = computeUserAnalytics(get2027Logs(allMyLogs), '2027');
-        var maxDow = Math.max(1, Math.max.apply(null, s.byDow));
         var maxMon = Math.max(1, Math.max.apply(null, s.byMonth));
-        var maxTopDrink = s.topDrinks.length ? Math.max(1, s.topDrinks[0].count) : 1;
 
         return '' +
           '<main class="main-view">' +
@@ -4673,14 +4846,7 @@
 
             '<section class="section"><div class="card"><div class="section-head"><div class="eyebrow">2027 Calendar Heatmap</div><span style="font-size:11px;color:var(--text-secondary);">Tap any day</span></div>' + build2027HeatmapHtml(year2027.byDate) + '</div></section>' +
 
-            '<section class="section"><div class="card"><div class="section-head"><div class="eyebrow">By Day of Week</div>' +
-              (s.crownDowIdx !== -1 ? '<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#F472B6;">' + svgIcon('crown', 13) + 'Crown Day: ' + DOW_SHORT[s.crownDowIdx] + '</span>' : '<span style="font-size:12px;color:var(--text-muted);">No data yet</span>') +
-              '</div><div class="bar-chart">' +
-              s.byDow.map(function (val, idx) {
-                var pct = Math.round((val / maxDow) * 100), isPeak = idx === s.crownDowIdx && val > 0;
-                return '<div class="bar-col"><div class="bar-val ' + (isPeak ? 'peak' : '') + '">' + val + '</div><div class="bar-track"><div class="bar-fill ' + (isPeak ? 'peak' : '') + '" style="height:' + Math.max(val > 0 ? 6 : 2, pct) + '%;"></div></div><div class="bar-lbl ' + (isPeak ? 'peak' : '') + '">' + DOW_SHORT[idx] + '</div></div>';
-              }).join('') +
-            '</div></div></section>' +
+            renderWeekChart(s) +
 
             '<section class="section"><div class="card"><div class="section-head"><div class="eyebrow">Monthly Breakdown</div><div class="tabular" style="font-size:11px;color:var(--text-secondary);">' +
               (s.highMonthIdx !== -1 ? '<span style="color:#F472B6;font-weight:600;">High: ' + MONTH_SHORT[s.highMonthIdx] + ' (' + s.byMonth[s.highMonthIdx] + ')</span>' : 'No monthly data') +
@@ -4692,13 +4858,7 @@
               }).join('') +
             '</div></div></section>' +
 
-            '<section class="section"><div class="card"><div class="section-head"><div class="eyebrow">Top Drinks</div><span class="tabular" style="font-size:12px;color:var(--text-secondary);">' + s.topDrinks.length + ' unique</span></div>' +
-              (s.topDrinks.length === 0 ? '<div style="font-size:13px;color:var(--text-secondary);padding:12px 0;">Log your first drink to see your top pours ranked here.</div>'
-                : s.topDrinks.slice(0, 6).map(function (d) {
-                    var w = Math.max(4, Math.round((d.count / maxTopDrink) * 100));
-                    return '<div class="top-drink-row"><div class="top-drink-head"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;"><span class="cat-dot cat-' + d.category + '"></span>' + escapeHtml(d.name) + '</span><span class="tabular" style="font-size:13px;color:var(--text-secondary);"><strong style="color:var(--text-primary);">' + d.count + '</strong> · ' + d.pct + '%</span></div><div class="top-drink-bar-bg"><div class="top-drink-bar-fg" style="width:' + w + '%;"></div></div></div>';
-                  }).join('')) +
-            '</div></section>' +
+            renderTopDrinks(s) +
 
             '<section class="section"><div class="archetype-card"><div class="eyebrow">Drinking Personality</div><div class="archetype-badge">' + svgIcon('sparkles', 13) + '<span>' + escapeHtml(s.archetype.title) + '</span></div><div style="font-size:15px;color:var(--text-primary);line-height:1.45;">' + escapeHtml(s.archetype.reason) + '</div><div class="tabular" style="font-size:12px;color:var(--text-secondary);">Trigger metric: ' + escapeHtml(s.archetype.stat) + '</div></div></section>' +
             ((isNYEEventActive() || nyeMyLogs.length > 0)
@@ -4855,7 +5015,7 @@
             crewRowsHtml = '<div class="divider"></div><div class="eyebrow" style="color:#FDE68A;margin-bottom:10px;">Crew NYE \'26 Standings</div>' +
               '<div style="display:flex;flex-direction:column;gap:8px;">' +
               rankedNye.map(function (r, idx) {
-                return '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;">' +
+                return '<div' + memberLink(r.user) + ' class="card-compact member-standing" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;">' +
                   '<div style="display:flex;align-items:center;gap:10px;">' +
                     '<span class="tabular" style="font-weight:800;width:18px;color:' + (idx === 0 && r.nyeTotal > 0 ? '#FBBF24' : 'var(--text-secondary)') + ';">' + (idx + 1) + '</span>' +
                     renderAvatarHtml(r.user, '', 'width:30px;height:30px;font-size:11px;') +
@@ -4957,6 +5117,7 @@
       }
 
       function render() {
+        if (memberDialog.open) renderMember(memberDialog.dataset.member, memberDialog.dataset.period);
         var root = document.getElementById('app');
         var activeElId = document.activeElement ? document.activeElement.id : null;
         var selStart = (document.activeElement && typeof document.activeElement.selectionStart === 'number') ? document.activeElement.selectionStart : null;
@@ -5064,6 +5225,11 @@
       });
 
       document.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-action="member"]')) {
+          e.preventDefault();
+          e.target.click();
+          return;
+        }
         if (e.target && e.target.id === 'nl-input' && e.key === 'Enter') {
           e.preventDefault();
           if (ui.parsedItems.length > 0) { commitLogs(ui.parsedItems); ui.nlText = ''; ui.parsedItems = []; render(); }
@@ -5280,6 +5446,9 @@
             if (g) { shareOrCopy('Join ' + g.name + ' on Pour', 'Join my Pour 2027 crew "' + g.name + '" with invite code: ' + g.inviteCode, 'Copied invite code ' + g.inviteCode); }
             break;
           }
+          case 'member': renderMember(el.dataset.member, 'all'); break;
+          case 'member-close': memberDialog.close(); break;
+          case 'member-period': renderMember(memberDialog.dataset.member, el.dataset.tf); break;
           case 'stats-tf': ui.statsTimeframe = el.getAttribute('data-tf'); render(); break;
           case 'hm-day':
             ui.selectedHeatmapKey = el.getAttribute('data-key');
