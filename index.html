@@ -22,8 +22,8 @@
       --border-subtle: rgba(167, 139, 250, 0.14);
       --border-strong: rgba(236, 72, 153, 0.36);
       --text-primary: #F8F6FF;
-      --text-secondary: #A39BBF;
-      --text-muted: #645D7E;
+      --text-secondary: #B9B3CF;
+      --text-muted: #9992B1;
 
       --blue: #3B82F6;
       --indigo: #6366F1;
@@ -100,7 +100,7 @@
       position: absolute;
       border-radius: 50%;
       filter: blur(88px);
-      opacity: 0.22;
+      opacity: 0.14;
       will-change: transform;
     }
 
@@ -202,6 +202,7 @@
     }
 
     .app-shell {
+      overflow-x: clip;
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
@@ -249,8 +250,11 @@
       min-width: 0;
     }
 
+    .header-sub { overflow-wrap: anywhere; }
+    button:focus-visible { outline: 2px solid #C4B5FD; outline-offset: 2px; }
+
     .header-title {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.03em;
       margin: 0;
@@ -336,11 +340,11 @@
     }
 
     .main-view.page-slide-next {
-      animation: pageSlideNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: pageSlideNext 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .main-view.page-slide-prev {
-      animation: pageSlidePrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: pageSlidePrev 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .header-text.hdr-slide-next {
@@ -352,13 +356,13 @@
     }
 
     @keyframes pageSlideNext {
-      0% { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.985); filter: blur(4px); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+      0% { opacity: 0; transform: translate3d(16px, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     @keyframes pageSlidePrev {
-      0% { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.985); filter: blur(4px); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+      0% { opacity: 0; transform: translate3d(-16px, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     @keyframes hdrSlideNext {
@@ -436,6 +440,7 @@
     }
 
     .input-box {
+      min-width: 0;
       width: 100%;
       min-height: 48px;
       padding: 12px 14px;
@@ -908,7 +913,7 @@
     }
     .feed-row:last-child { border-bottom: none; }
     .feed-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
-    .feed-body { min-width: 0; flex: 1; }
+    .feed-body { min-width: 0; flex: 1; overflow-wrap: anywhere; }
     .feed-action { font-size: 14px; color: var(--text-primary); line-height: 1.35; }
     .feed-note {
       margin-top: 5px;
@@ -1287,11 +1292,14 @@
       border-top: 1px solid var(--border-subtle);
       padding: 6px 8px calc(6px + var(--safe-bottom));
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
     }
 
     .nav-tab {
+      min-width: 0;
+      padding: 4px 0;
+      white-space: nowrap;
       min-height: 54px;
       border: none;
       background: transparent;
@@ -1302,7 +1310,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      font-size: 11px;
+      font-size: clamp(10px, 3vw, 11px);
       font-weight: 600;
       cursor: pointer;
       position: relative;
@@ -1678,22 +1686,55 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.45);
     }
 
-    .body-metrics-grid {
+    .profile-fields {
+      flex: 1;
+      min-width: 0;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) 74px;
       gap: 8px;
     }
 
-    .bac-hero-card {
-      position: relative;
-      overflow: hidden;
-      padding: 20px 18px 16px;
-      border-radius: var(--radius-lg);
-      background: var(--grad-surface);
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--specular), 0 14px 36px rgba(0, 0, 0, 0.38);
-      margin-bottom: 16px;
+    .body-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
     }
+
+    .body-metrics-grid label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .body-metrics-grid input {
+      display: block;
+      padding: 10px 4px;
+      margin-top: 4px;
+      font-size: 16px;
+      text-align: center;
+      appearance: textfield;
+    }
+    .body-metrics-grid input::-webkit-inner-spin-button { appearance: none; }
+
+    .bac-hero-card {
+      padding: clamp(12px, 4vw, 20px);
+      border-radius: var(--radius-lg);
+      background: radial-gradient(ellipse at 50% 20%, #272043, transparent 55%), #12101F;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .bac-heading, .crew-status {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .bac-heading { justify-content: space-between; }
+    .crew-status { margin-top: 4px; }
+    .crew-status span { white-space: nowrap; }
+    .crew-ring, .you-tag { flex-shrink: 0; }
 
     .bac-gauge-wrap {
       display: flex;
@@ -1704,8 +1745,8 @@
 
     .bac-gauge-box {
       position: relative;
-      width: 152px;
-      height: 152px;
+      width: 192px;
+      height: 192px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1742,49 +1783,34 @@
 
     .bac-stats-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .bac-stat-box {
-      padding: 10px 8px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 14px 0;
+      border-block: 1px solid var(--border-subtle);
       text-align: center;
     }
-
-    .bac-stat-lbl {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-
+    .bac-stat-box + .bac-stat-box { border-left: 1px solid var(--border-subtle); }
+    .bac-stat-lbl { font-size: 12px; color: var(--text-secondary); }
     .bac-stat-val {
-      font-size: 15px;
-      font-weight: 800;
+      margin-top: 4px;
+      font-size: clamp(13px, 3.9vw, 17px);
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
     }
-
-    .bac-curve-box {
-      padding: 12px 12px 8px;
-      border-radius: 14px;
-      background: rgba(8, 6, 18, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 12px;
-    }
-
-    .bac-disclaimer {
-      font-size: 11px;
-      color: var(--text-muted);
+    .bac-curve-box { margin: 16px 0; }
+    .bac-curve-box svg { margin-top: 6px; }
+    .bac-disclaimer, .bac-empty {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
       text-align: center;
-      line-height: 1.4;
+      text-wrap: pretty;
     }
+    .bac-profile { margin-bottom: 14px; padding: 12px; }
+    .page-slide-next .bac-line, .page-slide-prev .bac-line {
+      stroke-dasharray: 1;
+      animation: drawCurve .65s ease-out both;
+    }
+    @keyframes drawCurve { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
     .crew-bac-card {
       position: relative;
@@ -2214,6 +2240,10 @@
 
     @media (prefers-reduced-motion: reduce) {
       #pour-splash { display: none !important; }
+      .app-shell *, #app.app-entering {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -4023,9 +4053,9 @@
                   '</div>' +
                 '</div>' +
                 '<div class="body-metrics-grid">' +
-                  '<div><input id="ob-ht-ft" class="input-box tabular" type="number" inputmode="numeric" min="4" max="7" placeholder="5 ft" value="' + escapeHtml(ui.obHeightFt) + '" /></div>' +
-                  '<div><input id="ob-ht-in" class="input-box tabular" type="number" inputmode="numeric" min="0" max="11" placeholder="10 in" value="' + escapeHtml(ui.obHeightIn) + '" /></div>' +
-                  '<div><input id="ob-wt-lbs" class="input-box tabular" type="number" inputmode="numeric" min="70" max="450" placeholder="175 lbs" value="' + escapeHtml(ui.obWeightLbs) + '" /></div>' +
+                  '<label>Feet<input id="ob-ht-ft" class="input-box tabular" type="number" inputmode="numeric" min="4" max="7" placeholder="5" value="' + escapeHtml(ui.obHeightFt) + '" /></label>' +
+                  '<label>Inches<input id="ob-ht-in" class="input-box tabular" type="number" inputmode="numeric" min="0" max="11" placeholder="10" value="' + escapeHtml(ui.obHeightIn) + '" /></label>' +
+                  '<label>Pounds<input id="ob-wt-lbs" class="input-box tabular" type="number" inputmode="numeric" min="70" max="450" placeholder="175" value="' + escapeHtml(ui.obWeightLbs) + '" /></label>' +
                 '</div>' +
                 '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Optional · Kept private and used only to estimate BAC &amp; sober time.</div>' +
               '</div>' +
@@ -4062,7 +4092,7 @@
               '<div class="header-left">' +
                 '<div class="brand-icon-sm">' + brandGlassSvg(20, 'hdrGrad') + '</div>' +
                 '<div class="header-text">' +
-                  '<h1 class="header-title gradient-text">Pour</h1>' +
+                  '<h1 class="header-title">Pour</h1>' +
                   '<div class="header-sub">' + escapeHtml(user.displayName) + ' · ' + todayLabel + '</div>' +
                 '</div>' +
               '</div>' +
@@ -4077,8 +4107,8 @@
           return '' +
             '<header class="top-header">' +
               '<div class="header-left"><div class="header-text">' +
-                '<h1 class="header-title gradient-text">Live BAC</h1>' +
-                '<div class="header-sub">' + escapeHtml(user.displayName) + ' · Real-Time Pacing &amp; Crew</div>' +
+                '<h1 class="header-title">Live BAC</h1>' +
+                '<div class="header-sub">' + escapeHtml(user.displayName) + ' · Last 18 hours</div>' +
               '</div></div>' +
               '<div class="header-actions"><button type="button" class="icon-btn" data-action="open-settings" aria-label="Settings">' + svgIcon('settings', 19) + '</button></div>' +
             '</header>';
@@ -4104,7 +4134,7 @@
             '<header class="top-header">' +
               '<div class="header-left"><div class="header-text">' +
                 '<h1 class="header-title">Analytics</h1>' +
-                '<div class="header-sub">' + escapeHtml(user.displayName) + ' · Personal Telemetry</div>' +
+                '<div class="header-sub">' + escapeHtml(user.displayName) + ' · Drink history</div>' +
               '</div></div>' +
               '<div class="header-actions"><button type="button" class="icon-btn" data-action="open-settings" aria-label="Settings">' + svgIcon('settings', 19) + '</button></div>' +
             '</header>';
@@ -4113,7 +4143,7 @@
         return '' +
           '<header class="top-header">' +
             '<div class="header-left"><div class="header-text">' +
-              '<h1 class="header-title gradient-text">2027 Wrapped</h1>' +
+              '<h1 class="header-title">2027 Wrapped</h1>' +
               '<div class="header-sub">Year in Drinking Decks</div>' +
             '</div></div>' +
             '<div class="header-actions"><button type="button" class="icon-btn" data-action="open-settings" aria-label="Settings">' + svgIcon('settings', 19) + '</button></div>' +
@@ -4292,7 +4322,7 @@
       function buildBacCurveSvg(bacInfo) {
         var pts = bacInfo.curve || [];
         if (!pts.length || bacInfo.currentBac < 0.002) {
-          return '<div style="font-size:12px;color:var(--text-secondary);text-align:center;padding:12px 0;">Log a drink to see your estimated BAC curve and sober-up timeline.</div>';
+          return '<div class="bac-empty">Your timeline appears when the estimated BAC rises above baseline.</div>';
         }
         var w = 300, h = 76, padL = 6, padR = 6, padT = 10, padB = 18;
         var maxOffset = Math.max(60, pts[pts.length - 1].offsetMin || 60);
@@ -4308,7 +4338,7 @@
         var midHours = Math.round((maxOffset / 2) / 60 * 10) / 10;
         var endHours = Math.round((maxOffset / 60) * 10) / 10;
         return '' +
-          '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="76" style="display:block;overflow:visible;">' +
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" role="img" aria-label="Projected BAC over time" style="display:block;overflow:visible;">' +
             '<defs>' +
               '<linearGradient id="bacAreaG" x1="0" y1="0" x2="0" y2="1">' +
                 '<stop offset="0%" stop-color="' + bacInfo.tier.color + '" stop-opacity="0.34"/>' +
@@ -4317,11 +4347,11 @@
             '</defs>' +
             '<line x1="' + padL + '" y1="' + baseY + '" x2="' + (w - padR) + '" y2="' + baseY + '" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>' +
             '<path d="' + areaD + '" fill="url(#bacAreaG)"/>' +
-            '<path d="' + lineD + '" fill="none" stroke="' + bacInfo.tier.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path class="bac-line" pathLength="1" d="' + lineD + '" fill="none" stroke="' + bacInfo.tier.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
             '<circle cx="' + coords[0].x + '" cy="' + coords[0].y + '" r="3.8" fill="' + bacInfo.tier.color + '" stroke="#080612" stroke-width="1.5"/>' +
-            '<text x="' + padL + '" y="' + (h - 2) + '" fill="#8A889E" font-size="9.5" font-weight="600">Now</text>' +
-            '<text x="' + (w / 2) + '" y="' + (h - 2) + '" fill="#8A889E" font-size="9.5" font-weight="600" text-anchor="middle">+' + midHours + 'h</text>' +
-            '<text x="' + (w - padR) + '" y="' + (h - 2) + '" fill="#4ADE80" font-size="9.5" font-weight="700" text-anchor="end">Sober (+' + endHours + 'h)</text>' +
+            '<text x="' + padL + '" y="' + (h - 2) + '" fill="#B9B3CF" font-size="12" font-weight="600">Now</text>' +
+            '<text x="' + (w / 2) + '" y="' + (h - 2) + '" fill="#B9B3CF" font-size="12" font-weight="600" text-anchor="middle">+' + midHours + 'h</text>' +
+            '<text x="' + (w - padR) + '" y="' + (h - 2) + '" fill="#B9B3CF" font-size="12" font-weight="600" text-anchor="end">+' + endHours + 'h</text>' +
           '</svg>';
       }
 
@@ -4367,15 +4397,15 @@
                       '<span style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(item.user.displayName) + '</span>' +
                       (isMe ? '<span class="you-tag">You</span>' : '') +
                     '</div>' +
-                    '<div style="display:flex;align-items:center;gap:6px;margin-top:3px;">' +
+                    '<div class="crew-status">' +
                       '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;color:' + b.tier.color + ';background:' + b.tier.bg + ';">' + b.tier.label + '</span>' +
-                      '<span class="tabular" style="font-size:11.5px;color:var(--text-secondary);">' + (b.minutesToSober > 0 ? 'Sober ' + b.soberAtLabel : 'Baseline') + '</span>' +
+                      '<span class="tabular" style="font-size:11.5px;color:var(--text-secondary);">' + (b.minutesToSober > 0 ? 'Est. zero ' + b.soberAtLabel : 'Baseline') + '</span>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
                 '<div style="text-align:right;flex-shrink:0;">' +
                   '<div class="tabular" style="font-size:18px;font-weight:900;color:' + (b.currentBac > 0 ? b.tier.color : 'var(--text-secondary)') + ';">' + b.currentBac.toFixed(3) + '%</div>' +
-                  '<div class="tabular" style="font-size:11px;color:var(--text-secondary);">' + (b.minutesToSober > 0 ? formatDurationShort(b.minutesToSober) : '0 drinks') + '</div>' +
+                  '<div class="tabular" style="font-size:11px;color:var(--text-secondary);">' + (b.minutesToSober > 0 ? formatDurationShort(b.minutesToSober) : '—') + '</div>' +
                 '</div>' +
                 '<div class="crew-bac-bar" style="width:' + barW + '%;background:' + b.tier.color + ';"></div>' +
               '</div>';
@@ -4386,16 +4416,17 @@
           '<main class="main-view">' +
             '<section class="section">' +
               '<div class="bac-hero-card">' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">' +
-                  '<div class="eyebrow">Your Estimated BAC</div>' +
-                  '<span class="tabular" style="font-size:11.5px;color:var(--text-secondary);">' + myBac.drinksInWindow + ' drinks (18h)</span>' +
+                '<div class="bac-heading">' +
+                  '<div class="eyebrow">Estimated BAC</div>' +
+                  '<span class="tabular" style="font-size:11.5px;color:var(--text-secondary);">' + myBac.drinksInWindow + (myBac.drinksInWindow === 1 ? ' drink' : ' drinks') + '</span>' +
                 '</div>' +
                 '<div class="bac-gauge-wrap">' +
                   '<div class="bac-gauge-box">' +
-                    '<svg width="152" height="152" viewBox="0 0 152 152" style="transform:rotate(-90deg);">' +
+                    '<svg aria-hidden="true" width="192" height="192" viewBox="0 0 152 152" style="transform:rotate(-90deg);">' +
                       '<defs><linearGradient id="bacRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="45%" stop-color="#A855F7"/><stop offset="100%" stop-color="' + myBac.tier.color + '"/></linearGradient></defs>' +
-                      '<circle cx="76" cy="76" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>' +
-                      '<circle cx="76" cy="76" r="' + radius + '" fill="none" stroke="url(#bacRingG)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + dashOffset.toFixed(1) + '" style="transition:stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1);"/>' +
+                      '<circle cx="76" cy="76" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="6"/>' +
+                      '<circle cx="76" cy="76" r="72" fill="none" stroke="#BAB1DA" stroke-opacity=".48" stroke-width="3" stroke-dasharray="1 6.54"/>' +
+                      '<circle cx="76" cy="76" r="' + radius + '" fill="none" stroke="url(#bacRingG)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + dashOffset.toFixed(1) + '" style="transition:stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1);"/>' +
                     '</svg>' +
                     '<div class="bac-gauge-center">' +
                       '<div class="bac-value-big">' + myBac.currentBac.toFixed(3) + '%</div>' +
@@ -4404,19 +4435,19 @@
                   '</div>' +
                 '</div>' +
                 '<div class="bac-stats-row">' +
-                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Sober In</div><div class="bac-stat-val">' + formatDurationShort(myBac.minutesToSober) + '</div></div>' +
-                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Est. 0.00%</div><div class="bac-stat-val">' + myBac.soberAtLabel + '</div></div>' +
+                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Zero in</div><div class="bac-stat-val">' + (myBac.minutesToSober ? formatDurationShort(myBac.minutesToSober) : '—') + '</div></div>' +
+                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Est. zero</div><div class="bac-stat-val">' + myBac.soberAtLabel + '</div></div>' +
                   '<div class="bac-stat-box"><div class="bac-stat-lbl">Peak BAC</div><div class="bac-stat-val">' + myBac.peakBac.toFixed(3) + '%</div></div>' +
                 '</div>' +
                 '<div class="bac-curve-box">' + buildBacCurveSvg(myBac) + '</div>' +
                 (myBac.usingDefault
-                  ? '<button type="button" class="btn btn-secondary btn-full" data-action="open-settings" style="margin-bottom:10px;min-height:38px;font-size:12.5px;">Add height &amp; weight in Settings for better accuracy</button>'
+                  ? '<button type="button" class="btn btn-secondary btn-full bac-profile" data-action="open-settings">Add height &amp; weight</button>'
                   : '') +
-                '<div class="bac-disclaimer">Rough estimate only based on logged drinks &amp; timing — never use to decide if you\'re safe to drive.</div>' +
+                '<div class="bac-disclaimer">Estimates depend on what you log. Never use them to decide whether to drive.</div>' +
               '</div>' +
             '</section>' +
             '<section class="section">' +
-              '<div class="section-head"><div class="eyebrow">Crew Live Status</div><span style="font-size:11px;color:var(--text-muted);">Updates live</span></div>' +
+              '<div class="section-head"><div class="eyebrow">Your crew</div><span style="font-size:11px;color:var(--text-muted);">Updates every 30s</span></div>' +
               crewHtml +
             '</section>' +
           '</main>';
@@ -4858,8 +4889,8 @@
                 '<span class="avatar-upload-badge">' + svgIcon('camera', 11) + '</span>' +
               '</button>' +
               '<input id="set-photo-file" type="file" accept="image/*" class="hidden" />' +
-              '<div style="flex:1;display:flex;gap:8px;">' +
-                '<div style="flex:1;"><label class="field-label" for="set-name">Name</label><input id="set-name" class="input-box" type="text" maxlength="24" value="' + escapeHtml(user.displayName) + '" /></div>' +
+              '<div class="profile-fields">' +
+                '<div><label class="field-label" for="set-name">Name</label><input id="set-name" class="input-box" type="text" maxlength="24" value="' + escapeHtml(user.displayName) + '" /></div>' +
                 '<div style="width:74px;"><label class="field-label" for="set-mono">Initials</label><input id="set-mono" class="input-box" type="text" maxlength="3" value="' + escapeHtml(user.monogram) + '" style="text-transform:uppercase;text-align:center;font-weight:700;" /></div>' +
               '</div>' +
             '</div>' +
@@ -4867,9 +4898,9 @@
             '<div class="field-group"><div class="swatch-row">' + AVATAR_COLORS.map(function (c) { return '<button type="button" class="swatch-btn av-' + c.key + (user.avatarColor === c.key ? ' active' : '') + '" data-action="set-color" data-color="' + c.key + '" aria-label="' + c.label + '"><span style="width:16px;height:16px;border-radius:50%;background:' + c.hex + ';"></span></button>'; }).join('') + '</div></div>' +
             '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><div class="field-label" style="margin:0;">Height &amp; Weight (BAC)</div><div style="display:inline-flex;gap:4px;"><button type="button" class="filter-pill ' + ((user.sex || 'male') === 'male' ? 'active' : '') + '" data-action="set-sex" data-sex="male" style="min-height:26px;padding:0 10px;font-size:11px;">M</button><button type="button" class="filter-pill ' + (user.sex === 'female' ? 'active' : '') + '" data-action="set-sex" data-sex="female" style="min-height:26px;padding:0 10px;font-size:11px;">F</button></div></div>' +
             '<div class="body-metrics-grid" style="margin-bottom:12px;">' +
-              '<input id="set-ht-ft" class="input-box tabular" type="number" inputmode="numeric" min="4" max="7" placeholder="5 ft" value="' + (user.heightIn ? Math.floor(user.heightIn / 12) : '') + '" />' +
-              '<input id="set-ht-in" class="input-box tabular" type="number" inputmode="numeric" min="0" max="11" placeholder="10 in" value="' + (user.heightIn ? (user.heightIn % 12) : '') + '" />' +
-              '<input id="set-wt-lbs" class="input-box tabular" type="number" inputmode="numeric" min="70" max="450" placeholder="175 lbs" value="' + (user.weightLbs || '') + '" />' +
+              '<label>Feet<input id="set-ht-ft" class="input-box tabular" type="number" inputmode="numeric" min="4" max="7" placeholder="5" value="' + (user.heightIn ? Math.floor(user.heightIn / 12) : '') + '" /></label>' +
+              '<label>Inches<input id="set-ht-in" class="input-box tabular" type="number" inputmode="numeric" min="0" max="11" placeholder="10" value="' + (user.heightIn ? (user.heightIn % 12) : '') + '" /></label>' +
+              '<label>Pounds<input id="set-wt-lbs" class="input-box tabular" type="number" inputmode="numeric" min="70" max="450" placeholder="175" value="' + (user.weightLbs || '') + '" /></label>' +
             '</div>' +
             '<button type="button" class="btn btn-secondary btn-full" data-action="save-profile">Save Profile</button>' +
             '<div class="divider"></div>' +
@@ -4901,7 +4932,7 @@
       function renderBottomNav() {
         var tabs = [{ id: 'log', label: 'Log', icon: 'glass' }, { id: 'live', label: 'Live', icon: 'pulse' }, { id: 'feed', label: 'Feed', icon: 'users' }, { id: 'stats', label: 'Stats', icon: 'chart' }, { id: 'wrapped', label: 'Wrapped', icon: 'layers' }];
         return '<nav class="bottom-nav" aria-label="Main navigation">' + tabs.map(function (t) {
-          return '<button type="button" class="nav-tab ' + (ui.tab === t.id ? 'active' : '') + '" data-action="nav-tab" data-tab="' + t.id + '"><span class="nav-indicator"></span>' + svgIcon(t.icon, 20) + '<span>' + t.label + '</span></button>';
+          return '<button type="button" class="nav-tab ' + (ui.tab === t.id ? 'active' : '') + '" ' + (ui.tab === t.id ? 'aria-current="page" ' : '') + 'data-action="nav-tab" data-tab="' + t.id + '"><span class="nav-indicator"></span>' + svgIcon(t.icon, 20) + '<span>' + t.label + '</span></button>';
         }).join('') + '</nav>';
       }
 
