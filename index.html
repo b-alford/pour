@@ -714,6 +714,31 @@
       text-overflow: ellipsis;
     }
 
+    @keyframes chipPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes pillPop {
+      0% { transform: scale(1); }
+      38% { transform: scale(1.12); box-shadow: 0 0 22px rgba(236, 72, 153, 0.45); }
+      100% { transform: scale(1); }
+    }
+
+    .pill-pop { animation: pillPop 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+    .parsed-chip { animation: chipPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    .quick-tile-minimal.is-session {
+      border-color: rgba(236, 72, 153, 0.36);
+      background: linear-gradient(155deg, rgba(236, 72, 153, 0.11) 0%, rgba(18, 14, 34, 0.94) 100%);
+    }
+
+    .quick-tile-minimal-badge.is-session {
+      background: var(--grad-cta);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(236, 72, 153, 0.35);
+    }
+
     .quick-tile-minimal-badge {
       position: relative;
       z-index: 1;
@@ -1818,10 +1843,10 @@
         { key: 'charcoal', hex: '#C084FC', label: 'Orchid' }
       ];
       var STARTER_COMMON = [
-        { name: 'Miller Lite', category: 'Beer', count: 0, standardDrinkUnit: 0.8, volumeOz: 12 },
-        { name: 'High Noon', category: 'Seltzer', count: 0, standardDrinkUnit: 1.0, volumeOz: 12 },
-        { name: 'Tequila Shot', category: 'Shot', count: 0, standardDrinkUnit: 1.0, volumeOz: 1.5 },
-        { name: 'Old Fashioned', category: 'Cocktail', count: 0, standardDrinkUnit: 1.5, volumeOz: 5 }
+        { name: 'Michelob Ultra', category: 'Beer', count: 0, sessionCount: 0, standardDrinkUnit: 0.8, volumeOz: 12 },
+        { name: 'Fireball Shot', category: 'Shot', count: 0, sessionCount: 0, standardDrinkUnit: 1.0, volumeOz: 1.5 },
+        { name: 'Angry Orchard', category: 'Beer', count: 0, sessionCount: 0, standardDrinkUnit: 1.0, volumeOz: 12 },
+        { name: 'Rum & Coke', category: 'Cocktail', count: 0, sessionCount: 0, standardDrinkUnit: 1.2, volumeOz: 8 }
       ];
       var MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       var MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -2222,41 +2247,240 @@
       };
 
       var PROTECTED_COMPOUNDS = [
-        'gin & tonic', 'gin and tonic', 'rum & coke', 'rum and coke',
-        'jack & coke', 'jack and coke', 'vodka & soda', 'vodka and soda',
-        'whiskey & coke', 'whiskey and coke', 'scotch & soda', 'scotch and soda',
-        'tequila & soda', 'tequila and soda', 'vodka & cran', 'vodka and cran',
-        'crown & coke', 'crown and coke', '7 & 7', '7 and 7', 'seven & seven', 'seven and seven'
+        'rum & coke', 'rum and coke', 'rum n coke', 'rum and diet', 'rum & diet',
+        'jack & coke', 'jack and coke', 'jack n coke', 'jack & diet',
+        'gin & tonic', 'gin and tonic', 'gin n tonic',
+        'vodka & soda', 'vodka and soda', 'vodka n soda',
+        'titos & soda', 'titos and soda', "tito's & soda", "tito's and soda",
+        'vodka & cran', 'vodka and cran', 'vodka & cranberry', 'vodka and cranberry',
+        'vodka & redbull', 'vodka and redbull', 'vodka & red bull', 'vodka and red bull',
+        'whiskey & coke', 'whiskey and coke', 'whiskey n coke',
+        'crown & coke', 'crown and coke', 'crown n coke',
+        'henny & coke', 'henny and coke',
+        'scotch & soda', 'scotch and soda',
+        'tequila & soda', 'tequila and soda',
+        'jager & redbull', 'jager and redbull', 'jager & red bull', 'jager and red bull',
+        '7 & 7', '7 and 7', 'seven & seven', 'seven and seven'
       ];
+
+      var CANONICAL_DRINKS = [
+        // Light & Domestic Beers
+        { name: 'Michelob Ultra', cat: 'Beer', std: 0.8, oz: 12, aliases: ['michelob ultra', 'mich ultra', 'mick ultra', 'mik ultra', 'michelob', 'michelobe', 'michelobs', 'mich ultras', 'michelob ultras', 'ultras', 'ultra'] },
+        { name: 'Natural Light', cat: 'Beer', std: 0.8, oz: 12, aliases: ['natural light', 'natural lite', 'natty light', 'natty lite', 'natty', 'nattys', 'natties', 'natty lights', 'natty lites', 'naty light', 'naty lite', 'natti light'] },
+        { name: 'Natural Ice', cat: 'Beer', std: 1.2, oz: 12, aliases: ['natural ice', 'natty ice', 'naty ice'] },
+        { name: 'Miller Lite', cat: 'Beer', std: 0.8, oz: 12, aliases: ['miller lite', 'miller light', 'miller', 'millers', 'miller lites', 'miler lite'] },
+        { name: 'Miller High Life', cat: 'Beer', std: 1.0, oz: 12, aliases: ['miller high life', 'high life', 'champagne of beers'] },
+        { name: 'Coors Light', cat: 'Beer', std: 0.8, oz: 12, aliases: ['coors light', 'coors lite', 'coors', 'coors lights', 'cors light', 'silver bullet'] },
+        { name: 'Coors Banquet', cat: 'Beer', std: 1.0, oz: 12, aliases: ['coors banquet', 'banquet', 'banquets'] },
+        { name: 'Bud Light', cat: 'Beer', std: 0.8, oz: 12, aliases: ['bud light', 'bud lite', 'budlite', 'bud lights', 'bud lites'] },
+        { name: 'Budweiser', cat: 'Beer', std: 1.0, oz: 12, aliases: ['budweiser', 'bud heavy', 'bud', 'budweisers'] },
+        { name: 'Busch Light', cat: 'Beer', std: 0.8, oz: 12, aliases: ['busch light', 'busch lite', 'busch', 'bush light', 'busch latte', 'busch lights', 'busch lites', 'busches'] },
+        { name: 'Keystone Light', cat: 'Beer', std: 0.8, oz: 12, aliases: ['keystone light', 'keystone lite', 'keystone', 'keystones', 'stones'] },
+        { name: 'PBR', cat: 'Beer', std: 1.0, oz: 12, aliases: ['pbr', 'pbrs', 'pabst', 'pabst blue ribbon'] },
+        { name: 'Yuengling', cat: 'Beer', std: 0.9, oz: 12, aliases: ['yuengling', 'yungling', 'yuenglings', 'yingling'] },
+        // Import, Cider & Craft Beers
+        { name: 'Angry Orchard', cat: 'Beer', std: 1.0, oz: 12, aliases: ['angry orchard', 'angry orchards', 'angry orchrd', 'angry orcherd', 'angy orchard', 'orchard', 'cider', 'hard cider'] },
+        { name: 'Modelo', cat: 'Beer', std: 0.9, oz: 12, aliases: ['modelo', 'modelos', 'modeloes', 'modelo especial', 'modello', 'modleo'] },
+        { name: 'Modelo Negra', cat: 'Beer', std: 1.1, oz: 12, aliases: ['modelo negra', 'negra modelo'] },
+        { name: 'Corona', cat: 'Beer', std: 0.9, oz: 12, aliases: ['corona', 'coronas', 'corona extra', 'coronna'] },
+        { name: 'Corona Premier', cat: 'Beer', std: 0.8, oz: 12, aliases: ['corona premier', 'corona light'] },
+        { name: 'Pacifico', cat: 'Beer', std: 0.9, oz: 12, aliases: ['pacifico', 'pacificos'] },
+        { name: 'Dos Equis', cat: 'Beer', std: 0.9, oz: 12, aliases: ['dos equis', 'dos xx', 'xx'] },
+        { name: 'Stella Artois', cat: 'Beer', std: 1.0, oz: 12, aliases: ['stella artois', 'stella', 'stellas'] },
+        { name: 'Heineken', cat: 'Beer', std: 1.0, oz: 12, aliases: ['heineken', 'heinekens', 'heiny', 'heinekin'] },
+        { name: 'Guinness', cat: 'Beer', std: 0.9, oz: 16, aliases: ['guinness', 'guinnes', 'guiness'] },
+        { name: 'Blue Moon', cat: 'Beer', std: 1.1, oz: 12, aliases: ['blue moon', 'blue moons', 'bluemoon'] },
+        { name: 'Sam Adams', cat: 'Beer', std: 1.0, oz: 12, aliases: ['sam adams', 'samuel adams'] },
+        { name: 'Voodoo Ranger', cat: 'Beer', std: 1.5, oz: 12, aliases: ['voodoo ranger', 'voodoo', 'juice force', 'imperial ipa'] },
+        { name: 'Double IPA', cat: 'Beer', std: 1.6, oz: 12, aliases: ['double ipa', 'dipa', 'double ipas'] },
+        { name: 'IPA', cat: 'Beer', std: 1.3, oz: 12, aliases: ['ipa', 'ipas', 'hazy ipa', 'craft ipa'] },
+        // Seltzers & RTDs
+        { name: 'High Noon', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['high noon', 'high noons', 'highnoon', 'hi noon', 'hi noons', 'noon', 'noons'] },
+        { name: 'White Claw', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['white claw', 'white claws', 'whiteclaw', 'claw', 'claws'] },
+        { name: 'Truly', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['truly', 'trulys', 'trulies', 'truley'] },
+        { name: 'Surfside', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['surfside', 'surfsides', 'surf side', 'surf sides'] },
+        { name: 'Sun Cruiser', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['sun cruiser', 'suncruiser', 'sun cruisers'] },
+        { name: 'Twisted Tea', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['twisted tea', 'twisted teas', 'twea', 'tweas', 'twee', 'twisted'] },
+        { name: 'Happy Dad', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['happy dad', 'happy dads', 'happydad'] },
+        { name: 'NÜTRL', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['nutrl', 'nutrls', 'neutral', 'nütrl'] },
+        { name: 'Topo Chico', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['topo chico', 'topo'] },
+        { name: 'Vizzy', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['vizzy', 'vizzys'] },
+        { name: 'Carbliss', cat: 'Seltzer', std: 1.0, oz: 12, aliases: ['carbliss', 'carblis'] },
+        { name: 'BeatBox', cat: 'Seltzer', std: 2.2, oz: 16.9, aliases: ['beatbox', 'beat box', 'beatboxes'] },
+        // Shots
+        { name: 'Fireball Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['fireball', 'fireball shot', 'fireballs', 'firball', 'firebal', 'fire ball', 'fball', 'firbal'] },
+        { name: 'Tequila Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['tequila', 'tequila shot', 'tequilla', 'tequlia', 'tequilas'] },
+        { name: 'Casamigos Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['casamigos', 'casamigos shot', 'casamigo'] },
+        { name: 'Patrón Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['patron', 'patron shot', 'patrón'] },
+        { name: 'Don Julio Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['don julio', 'don julio shot', 'don julio 1942', '1942'] },
+        { name: 'Vodka Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['vodka', 'vodka shot', 'vodkas'] },
+        { name: "Tito's Shot", cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['titos', "tito's", 'titos shot', "tito's shot"] },
+        { name: 'Pink Whitney Shot', cat: 'Shot', std: 0.8, oz: 1.5, aliases: ['pink whitney', 'pink whitney shot', 'pink whit', 'whitney'] },
+        { name: 'Jameson Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['jameson', 'jameson shot', 'jamo', 'jamo shot'] },
+        { name: 'Whiskey Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['whiskey', 'whisky', 'whiskey shot', 'bourbon', 'bourbon shot'] },
+        { name: 'Jägermeister Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['jager', 'jager shot', 'jagermeister', 'jaeger', 'jäger', 'jägermeister'] },
+        { name: 'Jägerbomb', cat: 'Shot', std: 1.0, oz: 4, aliases: ['jagerbomb', 'jager bomb', 'jaegerbomb', 'jägerbomb'] },
+        { name: 'Rumple Minze Shot', cat: 'Shot', std: 1.2, oz: 1.5, aliases: ['rumple', 'rumpleminze', 'rumple minze', 'rumple shot', 'rumpleminze shot', 'rumpy'] },
+        { name: 'Green Tea Shot', cat: 'Shot', std: 0.8, oz: 1.5, aliases: ['green tea', 'green tea shot', 'green teas'] },
+        { name: 'White Tea Shot', cat: 'Shot', std: 0.8, oz: 1.5, aliases: ['white tea', 'white tea shot'] },
+        { name: 'Lemon Drop Shot', cat: 'Shot', std: 0.9, oz: 1.5, aliases: ['lemon drop', 'lemon drop shot', 'lemon drops'] },
+        { name: 'Vegas Bomb', cat: 'Shot', std: 1.0, oz: 3, aliases: ['vegas bomb', 'vegas bombs'] },
+        { name: 'Hennessy Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['hennessy', 'henny', 'hennessy shot', 'henny shot'] },
+        { name: 'Crown Royal Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['crown royal', 'crown', 'crown shot'] },
+        { name: 'Malibu Shot', cat: 'Shot', std: 0.7, oz: 1.5, aliases: ['malibu', 'malibu shot'] },
+        // Cocktails & Mixed Drinks
+        { name: 'Rum & Coke', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['rum & coke', 'rum and coke', 'rum n coke', 'rum coke', 'rumn coke', 'rum&coke', 'rum and diet', 'rum & diet', 'rum & cokes', 'rum and cokes', 'cuba libre'] },
+        { name: 'Jack & Coke', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['jack & coke', 'jack and coke', 'jack n coke', 'jack coke', 'j&c', 'jack & diet', 'jack & cokes', 'jack and cokes'] },
+        { name: 'Whiskey & Coke', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['whiskey & coke', 'whiskey and coke', 'whiskey coke', 'crown & coke', 'crown and coke'] },
+        { name: 'Gin & Tonic', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['gin & tonic', 'gin and tonic', 'gin n tonic', 'gin tonic', 'g&t', 'gnt'] },
+        { name: 'Vodka Soda', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['vodka soda', 'vodka & soda', 'vodka and soda', 'vodka n soda'] },
+        { name: "Tito's & Soda", cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['titos soda', 'titos & soda', 'titos and soda', "tito's soda", "tito's & soda", "tito's and soda"] },
+        { name: 'Vodka Cran', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['vodka cran', 'vodka & cran', 'vodka and cran', 'vodka cranberry', 'vodka & cranberry', 'vodka and cranberry'] },
+        { name: 'Vodka Red Bull', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['vodka redbull', 'vodka red bull', 'vodka & redbull', 'vodka and redbull', 'vodka & red bull', 'vodka and red bull', 'vrb'] },
+        { name: 'Tequila Soda', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['tequila soda', 'tequila & soda', 'tequila and soda'] },
+        { name: 'Ranch Water', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['ranch water', 'ranch waters'] },
+        { name: 'Margarita', cat: 'Cocktail', std: 1.5, oz: 7, aliases: ['margarita', 'margaritas', 'marg', 'margs', 'margrita', 'spicy margarita', 'spicy marg'] },
+        { name: 'Espresso Martini', cat: 'Cocktail', std: 1.5, oz: 5, aliases: ['espresso martini', 'espresso martinis', 'espreso martini', 'espressotini'] },
+        { name: 'Old Fashioned', cat: 'Cocktail', std: 1.5, oz: 5, aliases: ['old fashioned', 'old fashion', 'old fashioneds'] },
+        { name: 'Moscow Mule', cat: 'Cocktail', std: 1.3, oz: 8, aliases: ['moscow mule', 'mule', 'mules', 'kentucky mule', 'mexican mule'] },
+        { name: 'Mojito', cat: 'Cocktail', std: 1.3, oz: 8, aliases: ['mojito', 'mojitos'] },
+        { name: 'Aperol Spritz', cat: 'Cocktail', std: 1.2, oz: 7, aliases: ['aperol spritz', 'spritz', 'aperol'] },
+        { name: 'Negroni', cat: 'Cocktail', std: 1.5, oz: 4.5, aliases: ['negroni', 'negronis'] },
+        { name: 'Manhattan', cat: 'Cocktail', std: 1.6, oz: 4.5, aliases: ['manhattan', 'manhattans'] },
+        { name: 'Paloma', cat: 'Cocktail', std: 1.3, oz: 8, aliases: ['paloma', 'palomas'] },
+        { name: 'Whiskey Sour', cat: 'Cocktail', std: 1.4, oz: 6, aliases: ['whiskey sour', 'whiskey sours', 'amaretto sour'] },
+        { name: 'Long Island Iced Tea', cat: 'Cocktail', std: 2.2, oz: 10, aliases: ['long island', 'long island iced tea', 'long islands', 'lit'] },
+        { name: 'Mimosa', cat: 'Cocktail', std: 0.9, oz: 6, aliases: ['mimosa', 'mimosas'] },
+        { name: 'Bloody Mary', cat: 'Cocktail', std: 1.2, oz: 10, aliases: ['bloody mary', 'bloody marys'] },
+        { name: 'Transfusion', cat: 'Cocktail', std: 1.3, oz: 9, aliases: ['transfusion', 'transfusions'] },
+        { name: 'Mai Tai', cat: 'Cocktail', std: 1.6, oz: 7, aliases: ['mai tai', 'mai tais'] },
+        { name: 'Piña Colada', cat: 'Cocktail', std: 1.4, oz: 9, aliases: ['pina colada', 'piña colada', 'pina coladas'] },
+        { name: 'Cosmopolitan', cat: 'Cocktail', std: 1.4, oz: 5, aliases: ['cosmopolitan', 'cosmo', 'cosmos'] },
+        // Wine
+        { name: 'Red Wine', cat: 'Wine', std: 1.0, oz: 5, aliases: ['red wine', 'red wines', 'cabernet', 'cab', 'pinot noir', 'merlot', 'malbec'] },
+        { name: 'White Wine', cat: 'Wine', std: 1.0, oz: 5, aliases: ['white wine', 'white wines', 'chardonnay', 'pinot grigio', 'sauvignon blanc', 'sauv blanc', 'riesling'] },
+        { name: 'Rosé', cat: 'Wine', std: 1.0, oz: 5, aliases: ['rose', 'rosé', 'rose wine'] },
+        { name: 'Champagne', cat: 'Wine', std: 1.0, oz: 5, aliases: ['champagne', 'champagn', 'bubbly', 'sparkling wine'] },
+        { name: 'Prosecco', cat: 'Wine', std: 1.0, oz: 5, aliases: ['prosecco', 'proseco'] },
+        { name: 'Sangria', cat: 'Wine', std: 1.1, oz: 6, aliases: ['sangria', 'sangrias'] }
+      ];
+
+      // Build fast exact lookup map once
+      var CANONICAL_ALIAS_MAP = {};
+      var CANONICAL_ALIAS_LIST = [];
+      CANONICAL_DRINKS.forEach(function (entry) {
+        entry.aliases.forEach(function (al) {
+          var norm = al.toLowerCase().trim();
+          CANONICAL_ALIAS_MAP[norm] = entry;
+          CANONICAL_ALIAS_LIST.push({ key: norm, entry: entry });
+        });
+      });
+
+      function levenshtein(a, b) {
+        if (a === b) return 0;
+        var al = a.length, bl = b.length;
+        if (!al) return bl;
+        if (!bl) return al;
+        if (Math.abs(al - bl) > 3) return 99;
+        var prev = [], curr = [];
+        for (var j = 0; j <= bl; j++) prev[j] = j;
+        for (var i = 1; i <= al; i++) {
+          curr[0] = i;
+          var ca = a.charCodeAt(i - 1);
+          for (var k = 1; k <= bl; k++) {
+            var cost = ca === b.charCodeAt(k - 1) ? 0 : 1;
+            var v = Math.min(prev[k] + 1, curr[k - 1] + 1, prev[k - 1] + cost);
+            curr[k] = v;
+          }
+          var tmp = prev; prev = curr; curr = tmp;
+        }
+        return prev[bl];
+      }
+
+      function matchCanonicalDrink(rawPhrase, isShot) {
+        var norm = String(rawPhrase || '').toLowerCase()
+          .replace(/['’]/g, '')
+          .replace(/\b(cans?|bottles?|glasses?|cups?|pints?|tallboys?|of|some|more|another)\b/g, ' ')
+          .replace(/\s+&\s+/g, ' & ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!norm) return null;
+
+        // 1. Exact alias match (try with 'shot' suffix first if shot context)
+        var candidates = [];
+        if (isShot && !/\bshot\b/.test(norm)) candidates.push(norm + ' shot');
+        candidates.push(norm);
+        if (norm.endsWith('s') && norm.length > 3) candidates.push(norm.slice(0, -1));
+        if (norm.indexOf(' and ') !== -1) candidates.push(norm.replace(/ and /g, ' & '));
+        if (norm.indexOf(' n ') !== -1) candidates.push(norm.replace(/ n /g, ' & '));
+
+        for (var c = 0; c < candidates.length; c++) {
+          if (CANONICAL_ALIAS_MAP[candidates[c]]) {
+            var exact = CANONICAL_ALIAS_MAP[candidates[c]];
+            if (isShot && exact.cat !== 'Shot') {
+              return { name: exact.name + ' Shot', cat: 'Shot', std: 1.0, oz: 1.5, matched: true };
+            }
+            return { name: exact.name, cat: exact.cat, std: exact.std, oz: exact.oz, matched: true };
+          }
+        }
+
+        // 2. Drunk-proof fuzzy match via Levenshtein distance
+        if (norm.length >= 4) {
+          var bestEntry = null, bestDist = 99, bestRatio = 1;
+          var targetStr = norm.replace(/ n /g, ' & ').replace(/ and /g, ' & ');
+          for (var i = 0; i < CANONICAL_ALIAS_LIST.length; i++) {
+            var item = CANONICAL_ALIAS_LIST[i];
+            var key = item.key;
+            if (key.length < 4) continue;
+            var d = levenshtein(targetStr, key);
+            var maxLen = Math.max(targetStr.length, key.length);
+            var maxAllowed = maxLen >= 7 ? 2 : 1;
+            var ratio = d / maxLen;
+            if (d <= maxAllowed && ratio <= 0.29 && (d < bestDist || (d === bestDist && ratio < bestRatio))) {
+              bestDist = d;
+              bestRatio = ratio;
+              bestEntry = item.entry;
+            }
+          }
+          if (bestEntry) {
+            if (isShot && bestEntry.cat !== 'Shot') {
+              return { name: bestEntry.name + ' Shot', cat: 'Shot', std: 1.0, oz: 1.5, matched: true };
+            }
+            return { name: bestEntry.name, cat: bestEntry.cat, std: bestEntry.std, oz: bestEntry.oz, matched: true };
+          }
+        }
+        return null;
+      }
 
       var DRINK_RULES = [
         { rx: /\b(double ipa|dipa|imperial ipa)\b/i, cat: 'Beer', std: 1.6, oz: 12, defaultName: 'Double IPA' },
         { rx: /\b(ipa|hazy|craft beer|craft)\b/i, cat: 'Beer', std: 1.3, oz: 12, defaultName: 'IPA' },
-        { rx: /\b(miller lite|miller|mich ultra|michelob|ultra|coors light|coors|bud light|light beer|natty light|busch light)\b/i, cat: 'Beer', std: 0.8, oz: 12, defaultName: 'Light Beer' },
-        { rx: /\b(modelo|corona|heineken|pbr|guinness|stout|lager|pilsner|ale|beer|beers|brew|brews|pint|pints)\b/i, cat: 'Beer', std: 1.0, oz: 12, defaultName: 'Beer' },
-        { rx: /\b(white claw|truly|high noon|surfside|nutrl|seltzer|seltzers|hard seltzer)\b/i, cat: 'Seltzer', std: 1.0, oz: 12, defaultName: 'Seltzer' },
+        { rx: /\b(miller lite|miller|mich ultra|michelob|ultra|coors light|coors|bud light|light beer|natty light|natty|busch light|keystone)\b/i, cat: 'Beer', std: 0.8, oz: 12, defaultName: 'Light Beer' },
+        { rx: /\b(angry orchard|cider|modelo|corona|heineken|pbr|guinness|stout|lager|pilsner|ale|beer|beers|brew|brews|pint|pints)\b/i, cat: 'Beer', std: 1.0, oz: 12, defaultName: 'Beer' },
+        { rx: /\b(white claw|truly|high noon|surfside|sun cruiser|twisted tea|happy dad|nutrl|seltzer|seltzers|hard seltzer)\b/i, cat: 'Seltzer', std: 1.0, oz: 12, defaultName: 'Seltzer' },
         { rx: /\b(fireball|jager|jagermeister|rumple|rumpleminze|green tea shot|lemon drop|tequila|vodka|whiskey|bourbon|jameson|shot|shots|shooter|shooters)\b/i, cat: 'Shot', std: 1.0, oz: 1.5, defaultName: 'Shot' },
         { rx: /\b(gin & tonic|gin and tonic|g&t|rum and coke|rum & coke|jack and coke|jack & coke|margarita|marg|espresso martini|martini|old fashioned|negroni|mojito|aperol spritz|spritz|moscow mule|mule|paloma|whiskey sour|cosmopolitan|manhattan|mixed drink|cocktail|cocktails|vodka soda|vodka cran|tequila soda|ranch water)\b/i, cat: 'Cocktail', std: 1.5, oz: 6, defaultName: 'Cocktail' },
         { rx: /\b(prosecco|champagne|red wine|white wine|ros[eé]|pinot|cabernet|chardonnay|sauvignon|merlot|wine|wines)\b/i, cat: 'Wine', std: 1.0, oz: 5, defaultName: 'Wine' }
       ];
 
       function titleCaseDrink(raw) {
-        var cleaned = raw
-          .replace(/\b(of|some|more|glasses of|glass of|cans of|can of|bottles of|bottle of|pints of|pint of)\b/gi, ' ')
+        var cleaned = String(raw || '')
+          .replace(/\b(glasses? of|cans? of|bottles? of|pints? of|cups? of|some|more|another)\b/gi, ' ')
           .replace(/\s+/g, ' ').trim();
         if (!cleaned) return '';
         cleaned = cleaned
           .replace(/\bbeers\b/i, 'beer').replace(/\bshots\b/i, 'shot')
           .replace(/\bseltzers\b/i, 'seltzer').replace(/\bcocktails\b/i, 'cocktail')
           .replace(/\bwines\b/i, 'wine').replace(/\bmargaritas\b/i, 'margarita')
-          .replace(/\bwhite claws\b/i, 'white claw').replace(/\bhigh noons\b/i, 'high noon')
-          .replace(/\bmiller lites\b/i, 'miller lite').replace(/\bcoors lights\b/i, 'coors light')
-          .replace(/\bbud lights\b/i, 'bud light').replace(/\bmodeloes?\b/i, 'modelo')
-          .replace(/\bipas\b/i, 'IPA');
-        return cleaned.split(' ').map(function (w) {
+          .replace(/\bipas\b/i, 'IPA')
+          .replace(/\bshot\s+shot\b/i, 'shot');
+        var smallWords = { of: 1, on: 1, the: 1, with: 1, in: 1 };
+        return cleaned.split(' ').map(function (w, idx) {
           if (!w) return '';
-          if (w === '&' || w.toLowerCase() === 'and') return '&';
-          if (/^(ipa|g&t|pbr|dipa)$/i.test(w)) return w.toUpperCase();
+          var low = w.toLowerCase();
+          if (w === '&' || low === 'and' || low === 'n') return '&';
+          if (/^(ipa|g&t|pbr|dipa|lit|abv)$/i.test(w)) return w.toUpperCase();
+          if (idx > 0 && smallWords[low]) return low;
           return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
         }).join(' ');
       }
@@ -2267,7 +2491,7 @@
         var working = input;
         var tokens = {};
         PROTECTED_COMPOUNDS.forEach(function (phrase, idx) {
-          var rx = new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+          var rx = new RegExp('\\b' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 's?\\b', 'gi');
           working = working.replace(rx, function (m) {
             var key = '__CMPD' + idx + '__';
             tokens[key] = m;
@@ -2293,16 +2517,43 @@
             qty = Math.max(1, Math.min(30, parseInt(digitMatch[1], 10) || 1));
             remainder = (digitMatch[2] || '').trim();
           } else {
-            var wordRx = /^(?:a\s+)?(half[\s-]dozen|couple|pair|dozen|single|double|triple|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|an|a)\b(?:\s+of)?\s*(.*)$/i;
+            var wordRx = /^(?:a\s+)?(half[\s-]dozen|couple|coupl|cuple|pair|dozen|dozn|single|double|triple|one|two|three|thre|four|five|six|seven|eight|nine|ten|eleven|twelve|an|a)\b(?:\s+of)?\s*(.*)$/i;
             var wordMatch = remainder.match(wordRx);
             if (wordMatch) {
-              qty = WORD_NUMS[wordMatch[1].toLowerCase().replace('-', ' ')] || 1;
+              var wKey = wordMatch[1].toLowerCase().replace('-', ' ');
+              var extraWordMap = { coupl: 2, cuple: 2, dozn: 12, thre: 3 };
+              qty = WORD_NUMS[wKey] || extraWordMap[wKey] || 1;
               remainder = (wordMatch[2] || '').trim();
             }
           }
           if (!remainder) return;
-          var shotOfMatch = remainder.match(/^shots?\s+of\s+(.+)$/i);
-          if (shotOfMatch) remainder = shotOfMatch[1].trim() + ' Shot';
+
+          // Detect "shot of X", "shott of X", "shots of X", or trailing "shot"
+          var isShot = false;
+          var shotOfMatch = remainder.match(/^(?:shots?|shott?s?|shts?)\s+of\s+(.+)$/i);
+          if (shotOfMatch) {
+            isShot = true;
+            remainder = shotOfMatch[1].trim();
+          } else if (/\bshots?\b$/i.test(remainder)) {
+            isShot = true;
+          }
+
+          var canonical = matchCanonicalDrink(remainder, isShot);
+          if (canonical) {
+            results.push({
+              tempId: uid('parsed'),
+              drinkName: canonical.name,
+              category: canonical.cat,
+              quantity: qty,
+              standardDrinkUnit: canonical.std,
+              volumeOzUnit: canonical.oz
+            });
+            return;
+          }
+
+          if (isShot && !/\bshot\b/i.test(remainder)) {
+            remainder = remainder + ' Shot';
+          }
 
           var matchedRule = null;
           for (var r = 0; r < DRINK_RULES.length; r++) {
@@ -2311,10 +2562,10 @@
           results.push({
             tempId: uid('parsed'),
             drinkName: titleCaseDrink(remainder) || (matchedRule ? matchedRule.defaultName : 'Drink'),
-            category: matchedRule ? matchedRule.cat : 'Other',
+            category: matchedRule ? matchedRule.cat : (isShot ? 'Shot' : 'Other'),
             quantity: qty,
             standardDrinkUnit: matchedRule ? matchedRule.std : 1.0,
-            volumeOzUnit: matchedRule ? matchedRule.oz : 8.0
+            volumeOzUnit: matchedRule ? matchedRule.oz : (isShot ? 1.5 : 8.0)
           });
         });
         return results;
@@ -2743,6 +2994,7 @@
         if (burstCoords) spawnBurst(burstCoords.x, burstCoords.y, 16);
         else spawnBurst(window.innerWidth / 2, window.innerHeight * 0.34, 18);
 
+        ui.lastLogPulseAt = Date.now();
         var label = items.length === 1
           ? 'Logged ' + totalQty + 'x ' + (items[0].drinkName || items[0].name)
           : 'Logged ' + totalQty + ' drinks (' + items.length + ' items)';
@@ -2760,33 +3012,55 @@
         showToast('Entry undone');
       }
 
-      // Purely dynamic Most Common entries (fills up to 4 with starter suggestions only until user has 4+ unique drinks)
+      // Smart Quick-Tap ranking: surfaces tonight's/recent drinks + all-time favorites, backfilled with 4 defaults
       function computeMostCommonDrinks(userLogs) {
+        var todayKey = toSessionDateKey(new Date());
+        var nowMs = Date.now();
+        var weekMs = 7 * 24 * 3600 * 1000;
         var counts = {};
         userLogs.forEach(function (l) {
-          var key = (l.drinkName || '').toLowerCase();
+          var key = (l.drinkName || '').toLowerCase().trim();
           if (!key) return;
+          var qty = Number(l.quantity) || 1;
+          var ts = new Date(l.timestamp).getTime() || 0;
+          var isCurrentSession = getLogSessionKey(l) === todayKey;
           if (!counts[key]) {
             counts[key] = {
               name: l.drinkName,
               category: l.category,
               count: 0,
-              standardDrinkUnit: round1((Number(l.standardDrinks) || 1) / Math.max(1, Number(l.quantity) || 1)),
-              volumeOz: round1((Number(l.volumeOz) || 12) / Math.max(1, Number(l.quantity) || 1))
+              sessionCount: 0,
+              lastTs: 0,
+              standardDrinkUnit: round1((Number(l.standardDrinks) || 1) / Math.max(1, qty)),
+              volumeOz: round1((Number(l.volumeOz) || 12) / Math.max(1, qty))
             };
           }
-          counts[key].count += Number(l.quantity) || 1;
+          counts[key].count += qty;
+          if (isCurrentSession) counts[key].sessionCount += qty;
+          if (ts > counts[key].lastTs) {
+            counts[key].lastTs = ts;
+            counts[key].name = l.drinkName;
+            counts[key].category = l.category;
+          }
         });
 
-        var ranked = Object.keys(counts).map(function (k) { return counts[k]; })
-          .sort(function (a, b) { return b.count - a.count; })
-          .slice(0, 6);
+        var ranked = Object.keys(counts).map(function (k) {
+          var item = counts[k];
+          var recentBoost = (nowMs - item.lastTs) <= weekMs ? 1.5 : 0;
+          item.score = item.count + (item.sessionCount * 4) + recentBoost;
+          return item;
+        })
+          .sort(function (a, b) {
+            if (b.score !== a.score) return b.score - a.score;
+            return b.lastTs - a.lastTs;
+          })
+          .slice(0, 4);
 
         if (ranked.length < 4) {
           var seen = {};
-          ranked.forEach(function (r) { seen[r.name.toLowerCase()] = true; });
+          ranked.forEach(function (r) { seen[r.name.toLowerCase().trim()] = true; });
           STARTER_COMMON.forEach(function (s) {
-            if (ranked.length < 4 && !seen[s.name.toLowerCase()]) ranked.push(Object.assign({}, s));
+            if (ranked.length < 4 && !seen[s.name.toLowerCase().trim()]) ranked.push(Object.assign({}, s));
           });
         }
         return ranked;
@@ -2862,7 +3136,7 @@
                 '</div>' +
               '</div>' +
               '<div class="header-actions">' +
-                '<div class="pill-badge ' + (todayCount > 0 ? 'accent' : '') + '">' + svgIcon('glass', 14) + '<span>' + todayCount + ' ' + sessionWord + '</span></div>' +
+                '<div class="pill-badge ' + (todayCount > 0 ? 'accent' : '') + ((ui.lastLogPulseAt && Date.now() - ui.lastLogPulseAt < 500) ? ' pill-pop' : '') + '">' + svgIcon('glass', 14) + '<span>' + todayCount + ' ' + sessionWord + '</span></div>' +
                 '<button type="button" class="icon-btn" data-action="open-settings" aria-label="Settings">' + svgIcon('settings', 19) + '</button>' +
               '</div>' +
             '</header>';
@@ -2978,7 +3252,7 @@
             '<section class="section" style="margin-bottom:24px;">' +
               '<div class="log-hero-card">' +
                 '<div class="nl-wrap">' +
-                  '<input id="nl-input" class="input-box nl-input" type="text" placeholder="Type a drink, e.g. 2 beers and a shot" value="' + escapeHtml(ui.nlText) + '" autocomplete="off" />' +
+                  '<input id="nl-input" class="input-box nl-input" type="text" placeholder="Try &quot;2 mich ultras and a shot of fireball&quot;" value="' + escapeHtml(ui.nlText) + '" autocomplete="off" />' +
                   (ui.nlText ? '<button type="button" class="nl-clear" data-action="nl-clear" aria-label="Clear input">' + svgIcon('x', 16) + '</button>' : '') +
                 '</div>' +
                 '<div class="date-micro-row">' +
@@ -2993,21 +3267,23 @@
               '</div>' +
             '</section>' +
 
-            /* Pure Most Common Quick-Tap Grid (Zero manual presets) */
+            /* Smart Recent + Most Common Quick-Tap Grid */
             '<section class="section" style="margin-bottom:24px;">' +
               '<div class="section-head">' +
-                '<div class="eyebrow">' + (hasHistory ? 'Most Common' : 'Quick Tap') + '</div>' +
-                '<span style="font-size:11px;color:var(--text-muted);">Tap to +1</span>' +
+                '<div class="eyebrow">Quick Tap</div>' +
+                '<span style="font-size:11px;color:var(--text-muted);">' + (hasHistory ? 'Recent &amp; top · Tap to +1' : 'Tap to +1') + '</span>' +
               '</div>' +
               '<div class="quick-grid">' +
                 common.map(function (c, i) {
+                  var isTonight = (c.sessionCount || 0) > 0;
+                  var badgeText = isTonight ? (c.sessionCount + '×') : (c.count > 0 ? (c.count + '×') : '+1');
                   return '' +
-                    '<button type="button" class="quick-tile-minimal" data-action="quick-tap" data-idx="' + i + '">' +
+                    '<button type="button" class="quick-tile-minimal' + (isTonight ? ' is-session' : '') + '" data-action="quick-tap" data-idx="' + i + '">' +
                       '<div class="quick-tile-minimal-left">' +
                         '<span class="cat-dot cat-' + c.category + '"></span>' +
                         '<span class="quick-tile-minimal-name">' + escapeHtml(c.name) + '</span>' +
                       '</div>' +
-                      '<span class="quick-tile-minimal-badge">' + (c.count > 0 ? c.count : '+1') + '</span>' +
+                      '<span class="quick-tile-minimal-badge' + (isTonight ? ' is-session' : '') + '">' + badgeText + '</span>' +
                     '</button>';
                 }).join('') +
               '</div>' +
