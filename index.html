@@ -1440,6 +1440,131 @@
       margin-bottom: 4px;
     }
 
+    /* Quality-of-Life & Visual Polish Additions */
+    .log-hero-card:focus-within {
+      border-color: rgba(236, 72, 153, 0.48);
+      box-shadow: var(--specular), 0 16px 40px rgba(0, 0, 0, 0.42), 0 0 36px rgba(236, 72, 153, 0.14);
+    }
+
+    .session-strip {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14) 0%, rgba(139, 92, 246, 0.16) 52%, rgba(236, 72, 153, 0.16) 100%);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      box-shadow: var(--specular);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: viewEnter 0.22s ease-out;
+    }
+
+    .session-strip-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .repeat-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(236, 72, 153, 0.4);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(236, 72, 153, 0.26));
+      color: #FBCFE8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .repeat-btn:active { transform: scale(0.94); }
+
+    .crew-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .crew-strip::-webkit-scrollbar { display: none; }
+
+    .crew-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      min-width: 54px;
+    }
+
+    .crew-ring {
+      padding: 2px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.18);
+      position: relative;
+    }
+
+    .crew-ring.active-tonight {
+      background: var(--grad-primary);
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.35);
+    }
+
+    .crew-ring .avatar {
+      border: 2px solid #090812;
+      width: 42px;
+      height: 42px;
+    }
+
+    .crew-count-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--grad-warm);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #090812;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .crew-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      max-width: 56px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .late-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #C4B5FD;
+      background: rgba(139, 92, 246, 0.18);
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
     .divider { height: 1px; background: var(--border-subtle); margin: 16px 0; }
     .hidden { display: none !important; }
   </style>
@@ -1731,9 +1856,35 @@
       }
 
       function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+      function getRolloverHour() {
+        return (typeof state !== 'undefined' && typeof state.rolloverHour === 'number') ? state.rolloverHour : 5;
+      }
+
       function toLocalDateKey(dateObj) {
         var d = dateObj instanceof Date ? dateObj : new Date(dateObj);
         return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      // 5:00 AM Night Rollover: drinks logged 12:00 AM - 4:59 AM count toward the prior evening's session
+      function toSessionDateKey(dateOrIso, customRollover) {
+        var d = dateOrIso instanceof Date ? dateOrIso : new Date(dateOrIso);
+        if (isNaN(d.getTime())) return toLocalDateKey(new Date());
+        var rh = typeof customRollover === 'number' ? customRollover : getRolloverHour();
+        var shifted = new Date(d.getTime() - rh * 3600000);
+        return toLocalDateKey(shifted);
+      }
+
+      function getLogSessionKey(log) {
+        if (log && log.timestamp) return toSessionDateKey(log.timestamp);
+        return (log && log.loggedDateKey) ? log.loggedDateKey : toSessionDateKey(new Date());
+      }
+
+      function isLateNightLog(log) {
+        if (!log || !log.timestamp) return false;
+        var rh = getRolloverHour();
+        if (rh <= 0) return false;
+        var hr = new Date(log.timestamp).getHours();
+        return hr >= 0 && hr < rh;
       }
       function parseDateKey(key) {
         var p = String(key).split('-').map(Number);
@@ -1784,6 +1935,18 @@
           document.execCommand('copy');
           document.body.removeChild(ta);
         } catch (e) {}
+      }
+
+      function shareOrCopy(title, text, fallbackToast) {
+        if (navigator.share) {
+          navigator.share({ title: title, text: text }).catch(function () {
+            copyText(text);
+            if (fallbackToast) showToast(fallbackToast);
+          });
+          return;
+        }
+        copyText(text);
+        if (fallbackToast) showToast(fallbackToast);
       }
 
       /* =====================================================================
@@ -2274,7 +2437,7 @@
         addDemoLog(f4.id, 2027, 6, 3, 21, 45, 'Margarita', 'Cocktail', 2, 1.5, 6, '');
 
         logs.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
-        return { currentUserId: meId, activeGroupId: groupId, users: [me, f1, f2, f3, f4], groups: [group], logs: logs, isDemo: true, soundEnabled: true };
+        return { currentUserId: meId, activeGroupId: groupId, users: [me, f1, f2, f3, f4], groups: [group], logs: logs, isDemo: true, soundEnabled: true, rolloverHour: 5 };
       }
 
       /* =====================================================================
@@ -2282,7 +2445,7 @@
          ===================================================================== */
       function filterLogsByTimeframe(logs, timeframe) {
         if (timeframe === 'all') return logs;
-        if (timeframe === '2027') return logs.filter(function (l) { return String(l.loggedDateKey || '').indexOf('2027-') === 0; });
+        if (timeframe === '2027') return logs.filter(function (l) { return String(getLogSessionKey(l) || '').indexOf('2027-') === 0; });
         if (timeframe === '30d') {
           if (!logs.length) return [];
           var latestTs = logs.reduce(function (mx, l) { var t = new Date(l.timestamp).getTime(); return t > mx ? t : mx; }, 0);
@@ -2304,7 +2467,7 @@
           var oz = Number(l.volumeOz) || 0;
           totalDrinks += q; totalStd += std; totalOz += oz;
 
-          var key = l.loggedDateKey;
+          var key = getLogSessionKey(l);
           if (!byDate[key]) byDate[key] = { drinks: 0, std: 0, oz: 0, logs: [] };
           byDate[key].drinks += q;
           byDate[key].std = round1(byDate[key].std + std);
@@ -2442,7 +2605,7 @@
           var q = Number(l.quantity) || 1;
           totalDrinks += q; totalStd += Number(l.standardDrinks) || 0; totalOz += Number(l.volumeOz) || 0;
           activeMemberSet[l.userId] = true;
-          var dk = l.loggedDateKey;
+          var dk = getLogSessionKey(l);
           if (!byDate[dk]) byDate[dk] = { total: 0, byUser: {} };
           byDate[dk].total += q; byDate[dk].byUser[l.userId] = (byDate[dk].byUser[l.userId] || 0) + q;
           var dn = l.drinkName || 'Drink';
@@ -2476,7 +2639,7 @@
         var memberStats = members.map(function (u) {
           var uLogs = groupLogs.filter(function (l) { return l.userId === u.id; });
           var st = computeUserAnalytics(uLogs, 'all');
-          var weekendTotal = uLogs.reduce(function (acc, l) { return (l.loggedDateKey >= friKey && l.loggedDateKey <= sunKey) ? acc + (Number(l.quantity) || 1) : acc; }, 0);
+          var weekendTotal = uLogs.reduce(function (acc, l) { var sk = getLogSessionKey(l); return (sk >= friKey && sk <= sunKey) ? acc + (Number(l.quantity) || 1) : acc; }, 0);
           return {
             user: u, totalDrinks: st.totalDrinks, totalStd: st.totalStd, longestDry: st.longestDry,
             afterMidnight: st.afterMidnightDrinks, weekendTotal: weekendTotal,
@@ -2508,8 +2671,9 @@
          8. STATE & CONTROLLER
          ===================================================================== */
       var persisted = StorageService.load();
-      var state = persisted || { currentUserId: null, activeGroupId: null, users: [], groups: [], logs: [], isDemo: false, soundEnabled: true };
+      var state = persisted || { currentUserId: null, activeGroupId: null, users: [], groups: [], logs: [], isDemo: false, soundEnabled: true, rolloverHour: 5 };
       if (typeof state.soundEnabled === 'undefined') state.soundEnabled = true;
+      if (typeof state.rolloverHour !== 'number') state.rolloverHour = 5;
 
       var ui = {
         tab: 'log',
@@ -2535,7 +2699,12 @@
 
       function getTargetLogDate() {
         var now = new Date();
-        if (ui.dateMode === 'yesterday') return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 21, 0, 0);
+        if (ui.dateMode === 'yesterday') {
+          var curSession = parseDateKey(toSessionDateKey(now));
+          curSession.setDate(curSession.getDate() - 1);
+          curSession.setHours(21, 0, 0, 0);
+          return curSession;
+        }
         if (ui.dateMode === 'custom' && ui.customDateTime) {
           var parsed = new Date(ui.customDateTime);
           if (!isNaN(parsed.getTime())) return parsed;
@@ -2547,7 +2716,7 @@
         var user = getCurrentUser();
         if (!user || !items.length) return;
         var dt = getTargetLogDate();
-        var key = toLocalDateKey(dt);
+        var key = toSessionDateKey(dt);
         var createdIds = [], totalQty = 0;
 
         items.forEach(function (it, idx) {
@@ -2570,6 +2739,7 @@
         state.logs.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
         saveState();
         playClink(680);
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
         if (burstCoords) spawnBurst(burstCoords.x, burstCoords.y, 16);
         else spawnBurst(window.innerWidth / 2, window.innerHeight * 0.34, 18);
 
@@ -2673,10 +2843,12 @@
       function renderHeader() {
         var user = getCurrentUser();
         var group = getActiveGroup();
-        var todayKey = toLocalDateKey(new Date());
+        var todayKey = toSessionDateKey(new Date());
         var todayCount = getUserLogs().reduce(function (sum, l) {
-          return l.loggedDateKey === todayKey ? sum + (Number(l.quantity) || 1) : sum;
+          return getLogSessionKey(l) === todayKey ? sum + (Number(l.quantity) || 1) : sum;
         }, 0);
+        var hrNow = new Date().getHours();
+        var sessionWord = (hrNow >= 17 || hrNow < getRolloverHour()) ? 'tonight' : 'today';
 
         if (ui.tab === 'log') {
           var todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -2690,7 +2862,7 @@
                 '</div>' +
               '</div>' +
               '<div class="header-actions">' +
-                '<div class="pill-badge ' + (todayCount > 0 ? 'accent' : '') + '">' + svgIcon('glass', 14) + '<span>' + todayCount + ' today</span></div>' +
+                '<div class="pill-badge ' + (todayCount > 0 ? 'accent' : '') + '">' + svgIcon('glass', 14) + '<span>' + todayCount + ' ' + sessionWord + '</span></div>' +
                 '<button type="button" class="icon-btn" data-action="open-settings" aria-label="Settings">' + svgIcon('settings', 19) + '</button>' +
               '</div>' +
             '</header>';
@@ -2739,18 +2911,24 @@
 
         var recentLimit = ui.showAllRecent ? 30 : 6;
         var recent = userLogs.slice(0, recentLimit);
-        var todayKey = toLocalDateKey(new Date());
-        var yestDate = new Date(); yestDate.setDate(yestDate.getDate() - 1);
+        var todayKey = toSessionDateKey(new Date());
+        var yestDate = parseDateKey(todayKey); yestDate.setDate(yestDate.getDate() - 1);
         var yestKey = toLocalDateKey(yestDate);
+
+        var sessionLogs = userLogs.filter(function (l) { return getLogSessionKey(l) === todayKey; });
+        var sessionDrinks = sessionLogs.reduce(function (a, l) { return a + (Number(l.quantity) || 1); }, 0);
+        var sessionStd = round1(sessionLogs.reduce(function (a, l) { return a + (Number(l.standardDrinks) || 0); }, 0));
+        var lastSessionLog = sessionLogs[0] || null;
 
         var grouped = [], groupMap = {};
         recent.forEach(function (l) {
-          if (!groupMap[l.loggedDateKey]) {
-            groupMap[l.loggedDateKey] = { key: l.loggedDateKey, total: 0, items: [] };
-            grouped.push(groupMap[l.loggedDateKey]);
+          var sk = getLogSessionKey(l);
+          if (!groupMap[sk]) {
+            groupMap[sk] = { key: sk, total: 0, items: [] };
+            grouped.push(groupMap[sk]);
           }
-          groupMap[l.loggedDateKey].items.push(l);
-          groupMap[l.loggedDateKey].total += Number(l.quantity) || 1;
+          groupMap[sk].items.push(l);
+          groupMap[sk].total += Number(l.quantity) || 1;
         });
 
         var parsedHtml = '';
@@ -2781,8 +2959,21 @@
             '</div>';
         }
 
+        var sessionStripHtml = '';
+        if (sessionDrinks > 0 && lastSessionLog) {
+          sessionStripHtml = '' +
+            '<div class="session-strip">' +
+              '<div class="session-strip-left">' +
+                '<div class="eyebrow" style="color:#FBCFE8;">Active Session</div>' +
+                '<div class="tabular" style="font-size:14px;font-weight:700;">' + sessionDrinks + ' ' + (sessionDrinks === 1 ? 'drink' : 'drinks') + ' <span style="color:var(--text-secondary);font-weight:500;">· ' + sessionStd + ' std</span></div>' +
+              '</div>' +
+              '<button type="button" class="repeat-btn" data-action="repeat-last" data-id="' + lastSessionLog.id + '">+1 ' + escapeHtml(lastSessionLog.drinkName) + '</button>' +
+            '</div>';
+        }
+
         return '' +
           '<main class="main-view">' +
+            sessionStripHtml +
             /* Minimal Quick-Log Input */
             '<section class="section" style="margin-bottom:24px;">' +
               '<div class="log-hero-card">' +
@@ -2846,7 +3037,7 @@
                               '<button type="button" class="log-row-simple" data-action="open-edit-log" data-id="' + item.id + '">' +
                                 '<div class="log-row-main">' +
                                   '<span class="cat-dot cat-' + item.category + '"></span>' +
-                                  '<div class="log-row-title">' + (item.quantity > 1 ? '<span class="tabular" style="color:#F472B6;margin-right:5px;">' + item.quantity + 'x</span>' : '') + escapeHtml(item.drinkName) + '</div>' +
+                                  '<div class="log-row-title">' + (item.quantity > 1 ? '<span class="tabular" style="color:#F472B6;margin-right:5px;">' + item.quantity + 'x</span>' : '') + escapeHtml(item.drinkName) + (isLateNightLog(item) ? '<span class="late-tag">Late</span>' : '') + '</div>' +
                                 '</div>' +
                                 '<span class="tabular" style="font-size:12px;color:var(--text-secondary);flex-shrink:0;">' + formatTime(item.timestamp) + '</span>' +
                               '</button>';
@@ -2945,8 +3136,27 @@
                 }).join(''));
         }
 
+        var feedTodayKey = toSessionDateKey(new Date());
+        var tonightByUser = {};
+        feedLogs.forEach(function (l) {
+          if (getLogSessionKey(l) === feedTodayKey) {
+            tonightByUser[l.userId] = (tonightByUser[l.userId] || 0) + (Number(l.quantity) || 1);
+          }
+        });
+        var crewStripHtml = '<div class="crew-strip">' + gStats.members.map(function (m) {
+          var cnt = tonightByUser[m.id] || 0;
+          return '<div class="crew-pill">' +
+            '<div class="crew-ring ' + (cnt > 0 ? 'active-tonight' : '') + '">' +
+              '<div class="avatar av-' + m.avatarColor + '">' + escapeHtml(m.monogram) + '</div>' +
+              (cnt > 0 ? '<span class="crew-count-badge">' + cnt + '</span>' : '') +
+            '</div>' +
+            '<div class="crew-name">' + escapeHtml(m.displayName) + '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+
         return '' +
           '<main class="main-view">' +
+            crewStripHtml +
             '<div class="segmented" style="margin-bottom:14px;">' +
               '<button type="button" class="seg-btn ' + (ui.feedSub === 'activity' ? 'active' : '') + '" data-action="feed-sub" data-sub="activity">Activity</button>' +
               '<button type="button" class="seg-btn ' + (ui.feedSub === 'leaderboard' ? 'active' : '') + '" data-action="feed-sub" data-sub="leaderboard">Leaderboard</button>' +
@@ -3041,7 +3251,7 @@
             '</div>' +
 
             '<section class="section"><div class="kpi-grid">' +
-              '<div class="kpi-card"><div class="eyebrow">Total Drinks</div><div class="kpi-value">' + s.totalDrinks + '</div><div class="kpi-sub">' + s.volume.gallons + ' gal total</div></div>' +
+              '<div class="kpi-card"><div class="eyebrow">Total Drinks</div><div class="kpi-value">' + s.totalDrinks + '</div><div class="kpi-sub">' + (s.activeDays > 0 ? round1(s.totalDrinks / s.activeDays) + ' avg / night · ' : '') + s.volume.gallons + ' gal</div></div>' +
               '<div class="kpi-card"><div class="eyebrow">Standard Drinks</div><div class="kpi-value">' + s.totalStd + '</div><div class="kpi-sub">Estimated units</div></div>' +
               '<div class="kpi-card"><div class="eyebrow">Active / Dry Days</div><div class="kpi-value">' + s.activeDays + '<span style="color:var(--text-muted);font-weight:500;"> / ' + s.dryDays + '</span></div><div class="kpi-sub">' + s.totalSpanDays + 'd tracked span</div></div>' +
               '<div class="kpi-card"><div class="eyebrow">Longest Dry Streak</div><div class="kpi-value" style="color:var(--positive);">' + s.longestDry + '<span style="font-size:15px;font-weight:600;margin-left:3px;">d</span></div><div class="kpi-sub">Consecutive days off</div></div>' +
@@ -3195,7 +3405,7 @@
             '<div class="field-group"><label class="field-label" for="el-note">Optional Note</label><input id="el-note" class="input-box" type="text" maxlength="100" placeholder="Add a short note..." value="' + escapeHtml(d.note || '') + '" /></div>' +
             '<div style="display:flex;gap:10px;margin-top:18px;"><button type="button" class="btn btn-danger" data-action="delete-log" data-id="' + d.id + '">' + svgIcon('trash', 16) + '</button><button type="button" class="btn btn-primary btn-full" data-action="save-edit-log">Save Entry</button></div>';
         } else if (type === 'dayDetail') {
-          var dayLogs = getUserLogs().filter(function (l) { return l.loggedDateKey === d.key; });
+          var dayLogs = getUserLogs().filter(function (l) { return getLogSessionKey(l) === d.key; });
           var dayDrinks = dayLogs.reduce(function (a, l) { return a + (Number(l.quantity) || 1); }, 0);
           var dayStd = round1(dayLogs.reduce(function (a, l) { return a + (Number(l.standardDrinks) || 0); }, 0));
           content = '' +
@@ -3227,7 +3437,17 @@
             '<div class="divider"></div>' +
             '<div class="eyebrow" style="margin-bottom:10px;">Group &amp; Feedback</div>' +
             '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;"><div><div style="font-weight:600;font-size:14px;">' + escapeHtml(group ? group.name : 'Solo Mode') + '</div><div class="tabular" style="font-size:12px;color:var(--text-secondary);">' + (group ? 'Invite Code: ' + group.inviteCode : 'Not in a group yet') + '</div></div><div style="display:flex;gap:6px;">' + (group ? '<button type="button" class="btn btn-secondary" style="min-height:38px;padding:0 12px;" data-action="copy-invite">' + svgIcon('copy', 15) + '</button>' : '') + '<button type="button" class="btn btn-secondary" style="min-height:38px;padding:0 12px;" data-action="open-group-action">Manage</button></div></div>' +
-            '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;"><span class="live-dot" style="background:' + (state.isDemo ? '#F472B6' : (CloudSync.ready ? 'var(--positive)' : '#94A3B8')) + ';"></span><span>Cloud Sync</span></span><span class="tabular" style="font-size:12px;color:var(--text-secondary);">' + (state.isDemo ? 'Paused (Demo Mode)' : escapeHtml(CloudSync.status)) + '</span></div>' + '<button type="button" class="card-compact btn-full" data-action="toggle-sound" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:6px;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;">' + svgIcon('volume', 16) + '<span>Tap Sound Effects</span></span><span class="you-tag">' + (state.soundEnabled ? 'On' : 'Off') + '</span></button>' +
+            '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;"><span class="live-dot" style="background:' + (state.isDemo ? '#F472B6' : (CloudSync.ready ? 'var(--positive)' : '#94A3B8')) + ';"></span><span>Cloud Sync</span></span><span class="tabular" style="font-size:12px;color:var(--text-secondary);">' + (state.isDemo ? 'Paused (Demo Mode)' : escapeHtml(CloudSync.status)) + '</span></div>' + '<div class="card-compact" style="margin-bottom:10px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+                '<span style="font-size:13px;font-weight:600;">Night Rollover Cutoff</span>' +
+                '<span class="tabular" style="font-size:11px;color:#FBCFE8;">Past-midnight counts as prior night</span>' +
+              '</div>' +
+              '<div class="pill-row">' +
+                [{h:0,l:'12 AM'},{h:4,l:'4 AM'},{h:5,l:'5 AM'},{h:6,l:'6 AM'}].map(function (opt) {
+                  return '<button type="button" class="filter-pill ' + (getRolloverHour() === opt.h ? 'active' : '') + '" data-action="set-rollover" data-hour="' + opt.h + '" style="min-height:32px;font-size:12px;">' + opt.l + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' + '<button type="button" class="card-compact btn-full" data-action="toggle-sound" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:6px;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;">' + svgIcon('volume', 16) + '<span>Tap Sound Effects</span></span><span class="you-tag">' + (state.soundEnabled ? 'On' : 'Off') + '</span></button>' +
             '<div class="divider"></div>' +
             '<div class="eyebrow" style="margin-bottom:10px;">Backup &amp; Portability</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary" data-action="export-json">' + svgIcon('download', 15) + '<span>Export JSON</span></button><button type="button" class="btn btn-secondary" data-action="trigger-import">' + svgIcon('upload', 15) + '<span>Import JSON</span></button></div>' +
@@ -3490,7 +3710,7 @@
               targetL.category = ed.category; targetL.quantity = ed.quantity;
               targetL.standardDrinks = round1(ed.quantity * ed.unitStd);
               targetL.volumeOz = round1(ed.quantity * ed.unitOz);
-              targetL.timestamp = parsedDt.toISOString(); targetL.loggedDateKey = toLocalDateKey(parsedDt);
+              targetL.timestamp = parsedDt.toISOString(); targetL.loggedDateKey = toSessionDateKey(parsedDt);
               targetL.note = (document.getElementById('el-note').value || '').trim();
               state.logs.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
               saveState();
@@ -3517,7 +3737,7 @@
           }
           case 'copy-invite': {
             var g = getActiveGroup();
-            if (g) { copyText('Join my Pour 2027 crew "' + g.name + '" with invite code: ' + g.inviteCode); showToast('Copied invite code ' + g.inviteCode); }
+            if (g) { shareOrCopy('Join ' + g.name + ' on Pour', 'Join my Pour 2027 crew "' + g.name + '" with invite code: ' + g.inviteCode, 'Copied invite code ' + g.inviteCode); }
             break;
           }
           case 'stats-tf': ui.statsTimeframe = el.getAttribute('data-tf'); render(); break;
@@ -3544,18 +3764,33 @@
             var m = el.getAttribute('data-mode');
             if (m === 'me') {
               var ms = computeUserAnalytics(getUserLogs(), 'all');
-              copyText('Pour 2027 Wrapped (' + getCurrentUser().displayName + '): ' + ms.totalDrinks + ' drinks · Top: ' + (ms.topDrinks[0] ? ms.topDrinks[0].name : '—') + ' · Best Dry Streak: ' + ms.longestDry + 'd · Archetype: ' + ms.archetype.title);
+              shareOrCopy('My Pour 2027 Wrapped', 'Pour 2027 Wrapped (' + getCurrentUser().displayName + '): ' + ms.totalDrinks + ' drinks · Top: ' + (ms.topDrinks[0] ? ms.topDrinks[0].name : '—') + ' · Best Dry Streak: ' + ms.longestDry + 'd · Archetype: ' + ms.archetype.title, 'Recap copied — ready to paste');
             } else {
               var grp = getActiveGroup();
               var gs = computeGroupAnalytics(grp, state.users, state.logs);
-              copyText('Pour 2027 Group Wrapped (' + grp.name + '): ' + gs.totalDrinks + ' combined drinks · Top Drink: ' + (gs.topDrinkName || '—') + ' · Heavyweight: ' + (gs.awards.heavyweight ? gs.awards.heavyweight.user.displayName : '—'));
+              shareOrCopy(grp.name + ' · Pour 2027 Wrapped', 'Pour 2027 Group Wrapped (' + grp.name + '): ' + gs.totalDrinks + ' combined drinks · Top Drink: ' + (gs.topDrinkName || '—') + ' · Heavyweight: ' + (gs.awards.heavyweight ? gs.awards.heavyweight.user.displayName : '—'), 'Recap copied — ready to paste');
             }
-            showToast('Recap copied — ready to paste'); break;
+            break;
           }
           case 'open-settings': ui.sheet = { type: 'settings', data: {} }; render(); break;
           case 'open-group-action': ui.sheet = { type: 'groupAction', data: {} }; render(); break;
           case 'close-sheet': ui.sheet = null; render(); break;
           case 'toggle-sound': state.soundEnabled = !state.soundEnabled; saveState(); if (state.soundEnabled) playClink(740); render(); break;
+          case 'set-rollover':
+            state.rolloverHour = Number(el.getAttribute('data-hour'));
+            saveState();
+            render();
+            showToast(state.rolloverHour === 0 ? 'Rollover set to Midnight' : 'Night rollover set to ' + state.rolloverHour + ':00 AM');
+            break;
+          case 'repeat-last': {
+            var rl = state.logs.find(function (l) { return l.id === el.getAttribute('data-id'); });
+            if (rl) {
+              var uStd = round1((Number(rl.standardDrinks) || 1) / Math.max(1, Number(rl.quantity) || 1));
+              var uOz = round1((Number(rl.volumeOz) || 12) / Math.max(1, Number(rl.quantity) || 1));
+              commitLogs([{ drinkName: rl.drinkName, category: rl.category, quantity: 1, standardDrinkUnit: uStd, volumeOzUnit: uOz }], { x: e.clientX, y: e.clientY });
+            }
+            break;
+          }
           case 'set-color': { var u = getCurrentUser(); if (u) { u.avatarColor = el.getAttribute('data-color'); saveState(); render(); } break; }
           case 'save-profile': {
             var curU = getCurrentUser();
@@ -3625,7 +3860,7 @@
             if (keep && cur) {
               var cg = { id: uid('grp'), name: '2027 Crew', inviteCode: genInviteCode(), createdBy: cur.id, memberIds: [cur.id], createdAt: new Date().toISOString() };
               cur.groupIds = [cg.id];
-              state = { currentUserId: cur.id, activeGroupId: cg.id, users: [cur], groups: [cg], logs: [], isDemo: false, soundEnabled: state.soundEnabled };
+              state = { currentUserId: cur.id, activeGroupId: cg.id, users: [cur], groups: [cg], logs: [], isDemo: false, soundEnabled: state.soundEnabled, rolloverHour: getRolloverHour() };
             } else {
               state = { currentUserId: null, activeGroupId: null, users: [], groups: [], logs: [], isDemo: false, soundEnabled: true };
             }
