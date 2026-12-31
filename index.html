@@ -329,29 +329,77 @@
     .icon-btn:active { transform: scale(0.93); }
     .icon-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
 
-    /* Main Content & Motion */
+    /* Main Content & Directional Page Transitions */
     .main-view {
       padding: 16px;
-      animation: viewEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
     }
 
-    @keyframes viewEnter {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .main-view.page-slide-next {
+      animation: pageSlideNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .main-view.page-slide-prev {
+      animation: pageSlidePrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .header-text.hdr-slide-next {
+      animation: hdrSlideNext 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .header-text.hdr-slide-prev {
+      animation: hdrSlidePrev 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pageSlideNext {
+      0% { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.985); filter: blur(4px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes pageSlidePrev {
+      0% { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.985); filter: blur(4px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes hdrSlideNext {
+      0% { opacity: 0; transform: translate3d(14px, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes hdrSlidePrev {
+      0% { opacity: 0; transform: translate3d(-14px, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .section {
       margin-bottom: 22px;
-      animation: cardFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .section:nth-child(2) { animation-delay: 0.05s; }
-    .section:nth-child(3) { animation-delay: 0.10s; }
-    .section:nth-child(4) { animation-delay: 0.15s; }
+    .main-view.page-slide-next .section,
+    .main-view.page-slide-prev .section {
+      animation: cardGlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
 
-    @keyframes cardFadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .main-view.page-slide-next .section:nth-child(2),
+    .main-view.page-slide-prev .section:nth-child(2) { animation-delay: 0.045s; }
+    .main-view.page-slide-next .section:nth-child(3),
+    .main-view.page-slide-prev .section:nth-child(3) { animation-delay: 0.09s; }
+    .main-view.page-slide-next .section:nth-child(4),
+    .main-view.page-slide-prev .section:nth-child(4) { animation-delay: 0.135s; }
+
+    @keyframes cardGlideIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .nav-tab.active svg {
+      animation: navIconPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes navIconPop {
+      0% { transform: scale(0.84); }
+      55% { transform: scale(1.16) translateY(-1px); }
+      100% { transform: scale(1); }
     }
 
     .section-head {
@@ -1592,6 +1640,409 @@
 
     .divider { height: 1px; background: var(--border-subtle); margin: 16px 0; }
     .hidden { display: none !important; }
+
+
+    /* ===== NYE 2026 LIMITED-TIME EVENT ===== */
+    .nye-event-card {
+      position: relative;
+      overflow: hidden;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.12) 0%, rgba(236, 72, 153, 0.10) 48%, rgba(16, 13, 30, 0.96) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.22), 0 12px 30px rgba(0, 0, 0, 0.36);
+    }
+
+    .nye-event-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .nye-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FDE68A;
+    }
+
+    .nye-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FBBF24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+
+    .nye-recap-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      background: rgba(251, 191, 36, 0.15);
+      color: #FEF3C7;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .nye-recap-btn:active { transform: scale(0.95); }
+
+    .nye-main-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nye-countdown {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #FEF3C7 0%, #FBBF24 55%, #F472B6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.05;
+    }
+
+    .nye-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(244, 244, 248, 0.72);
+      line-height: 1.4;
+    }
+
+    .nye-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #FDE68A;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .filter-pill.nye-pill {
+      border-color: rgba(251, 191, 36, 0.34);
+      color: #FDE68A;
+    }
+
+    .filter-pill.nye-pill.active {
+      background: linear-gradient(135deg, #F59E0B, #EC4899);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .splash-pill.is-nye {
+      border-color: rgba(251, 191, 36, 0.42);
+      background: rgba(251, 191, 36, 0.14);
+      color: #FDE68A;
+    }
+
+    /* ===== CINEMATIC 2-SECOND LAUNCH SPLASH TRANSITION ===== */
+    #pour-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, rgba(88, 28, 135, 0.32) 0%, rgba(13, 9, 28, 0.97) 48%, #05040A 100%);
+      overflow: hidden;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1), transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), filter 0.54s ease;
+    }
+
+    #pour-splash.is-exiting {
+      opacity: 0;
+      transform: scale(1.08);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .splash-conic {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(59, 130, 246, 0.18), rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.26), rgba(244, 63, 94, 0.20), rgba(59, 130, 246, 0.18));
+      filter: blur(64px);
+      opacity: 0;
+      animation: splashConicIn 2.2s ease-out forwards;
+      pointer-events: none;
+    }
+
+    .splash-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.38) 0%, rgba(139, 92, 246, 0.24) 44%, transparent 74%);
+      filter: blur(34px);
+      opacity: 0;
+      transform: scale(0.45);
+      animation: splashGlowIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+      pointer-events: none;
+    }
+
+    .splash-ring {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(236, 72, 153, 0.6);
+      opacity: 0;
+      transform: scale(0.65);
+      animation: splashRingPulse 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+      pointer-events: none;
+    }
+
+    .splash-ring-2 {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      opacity: 0;
+      transform: scale(0.65);
+      animation: splashRingPulse 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards;
+      pointer-events: none;
+    }
+
+    .splash-sparks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .splash-spark {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #FBCFE8;
+      box-shadow: 0 0 8px rgba(236, 72, 153, 0.85);
+      opacity: 0;
+      animation: splashSparkFloat 1.8s ease-out forwards;
+    }
+
+    .splash-emblem {
+      position: relative;
+      z-index: 2;
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(30, 23, 58, 0.94), rgba(10, 8, 22, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 48px rgba(139, 92, 246, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.72) translateY(14px);
+      animation: splashEmblemIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+    }
+
+    .splash-glass-outline {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: splashDrawGlass 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+    }
+
+    .splash-stream {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      opacity: 0;
+      animation: splashStreamPour 0.82s cubic-bezier(0.4, 0, 0.2, 1) 0.24s forwards;
+    }
+
+    .splash-liquid {
+      transform: translateY(25px);
+      animation: splashLiquidRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
+    }
+
+    .splash-wave-front {
+      animation: splashWaveDrift 1.4s ease-in-out infinite alternate;
+    }
+
+    .splash-wave-back {
+      opacity: 0.48;
+      animation: splashWaveDriftBack 1.7s ease-in-out infinite alternate;
+    }
+
+    .splash-bub-1 { opacity: 0; animation: splashBubRise 0.85s ease-out 0.78s forwards; }
+    .splash-bub-2 { opacity: 0; animation: splashBubRise 0.85s ease-out 0.96s forwards; }
+    .splash-bub-3 { opacity: 0; animation: splashBubRise 0.85s ease-out 1.12s forwards; }
+    .splash-bub-4 { opacity: 0; animation: splashBubRise 0.80s ease-out 1.28s forwards; }
+
+    .splash-wordmark {
+      position: relative;
+      z-index: 2;
+      margin-top: 22px;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      background: linear-gradient(110deg, #FFFFFF 14%, #FBCFE8 44%, #C4B5FD 68%, #FFFFFF 92%);
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(6px);
+      animation: splashWordIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards, splashShimmer 1.45s ease 0.78s forwards;
+    }
+
+    .splash-pill {
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 181, 253, 0.24);
+      background: rgba(139, 92, 246, 0.12);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #E9D5FF;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: splashTextIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.94s forwards;
+    }
+
+    .splash-progress-track {
+      position: relative;
+      z-index: 2;
+      margin-top: 26px;
+      width: 112px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      opacity: 0;
+      animation: splashTextIn 0.4s ease 0.75s forwards;
+    }
+
+    .splash-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3B82F6, #8B5CF6, #EC4899, #F43F5E);
+      animation: splashProgressFill 1.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+
+    @keyframes splashConicIn {
+      0% { opacity: 0; transform: rotate(0deg) scale(0.75); }
+      35% { opacity: 0.9; }
+      100% { opacity: 0.7; transform: rotate(95deg) scale(1.06); }
+    }
+
+    @keyframes splashGlowIn {
+      0% { opacity: 0; transform: scale(0.42); }
+      55% { opacity: 1; transform: scale(1.12); }
+      100% { opacity: 0.88; transform: scale(1); }
+    }
+
+    @keyframes splashRingPulse {
+      0% { opacity: 0.8; transform: scale(0.75); }
+      100% { opacity: 0; transform: scale(2.55); }
+    }
+
+    @keyframes splashSparkFloat {
+      0% { opacity: 0; transform: translateY(18px) scale(0.5); }
+      30% { opacity: 0.85; }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.1); }
+    }
+
+    @keyframes splashEmblemIn {
+      0% { opacity: 0; transform: scale(0.72) translateY(14px); }
+      65% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes splashDrawGlass {
+      0% { stroke-dashoffset: 120; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes splashStreamPour {
+      0% { opacity: 0; stroke-dashoffset: 28; }
+      18% { opacity: 1; }
+      72% { opacity: 1; stroke-dashoffset: 0; }
+      100% { opacity: 0; stroke-dashoffset: -16; }
+    }
+
+    @keyframes splashLiquidRise {
+      0% { transform: translateY(25px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes splashWaveDrift {
+      0% { transform: translateX(-3px); }
+      100% { transform: translateX(3px); }
+    }
+
+    @keyframes splashWaveDriftBack {
+      0% { transform: translateX(3px); }
+      100% { transform: translateX(-3px); }
+    }
+
+    @keyframes splashBubRise {
+      0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+      40% { opacity: 0.95; }
+      100% { opacity: 0; transform: translateY(-10px) scale(1.15); }
+    }
+
+    @keyframes splashWordIn {
+      0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    @keyframes splashTextIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes splashShimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: 0% 0; }
+    }
+
+    @keyframes splashProgressFill {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    #app.app-entering {
+      animation: appEnterReveal 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes appEnterReveal {
+      0% { opacity: 0.15; transform: scale(0.968) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #pour-splash { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1603,6 +2054,87 @@
   <div class="grain-overlay" aria-hidden="true"></div>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div id="app"></div>
+  <div id="pour-splash" role="presentation" aria-hidden="true">
+    <div class="splash-conic"></div>
+    <div class="splash-glow"></div>
+    <div class="splash-ring"></div>
+    <div class="splash-ring-2"></div>
+    <div class="splash-sparks">
+      <span class="splash-spark" style="left:28%;top:58%;animation-delay:0.25s;"></span>
+      <span class="splash-spark" style="left:72%;top:54%;animation-delay:0.45s;background:#BFDBFE;"></span>
+      <span class="splash-spark" style="left:40%;top:66%;animation-delay:0.65s;background:#DDD6FE;"></span>
+      <span class="splash-spark" style="left:62%;top:62%;animation-delay:0.85s;"></span>
+      <span class="splash-spark" style="left:33%;top:42%;animation-delay:1.05s;background:#FDA4AF;"></span>
+      <span class="splash-spark" style="left:68%;top:40%;animation-delay:1.18s;background:#C4B5FD;"></span>
+    </div>
+    <div class="splash-emblem">
+      <svg width="56" height="56" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="splashLiqG" x1="10" y1="14" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#3B82F6"/>
+            <stop offset="36%" stop-color="#8B5CF6"/>
+            <stop offset="72%" stop-color="#EC4899"/>
+            <stop offset="100%" stop-color="#F43F5E"/>
+          </linearGradient>
+          <linearGradient id="splashLiqBackG" x1="8" y1="16" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60A5FA"/>
+            <stop offset="50%" stop-color="#C084FC"/>
+            <stop offset="100%" stop-color="#FB7185"/>
+          </linearGradient>
+          <clipPath id="splashGlassClip">
+            <path d="M11.8 11H32.2L29.6 34.2C29.3 36.4 27.4 38 25.2 38H18.8C16.6 38 14.7 36.4 14.4 34.2L11.8 11Z"/>
+          </clipPath>
+        </defs>
+        <path class="splash-stream" d="M22 1.5V26" stroke="url(#splashLiqG)" stroke-width="2.5" stroke-linecap="round"/>
+        <g clip-path="url(#splashGlassClip)">
+          <g class="splash-liquid">
+            <path class="splash-wave-back" d="M6 21C11 18.5 16 23.5 22 21C28 18.5 33 23.5 38 21V40H6V21Z" fill="url(#splashLiqBackG)"/>
+            <path class="splash-wave-front" d="M6 22C11 24 16 19.5 22 21.8C28 24 33 19.5 38 21.8V40H6V22Z" fill="url(#splashLiqG)"/>
+            <circle class="splash-bub-1" cx="17" cy="32" r="1.5" fill="#FBCFE8"/>
+            <circle class="splash-bub-2" cx="25.5" cy="29" r="1.25" fill="#BFDBFE"/>
+            <circle class="splash-bub-3" cx="21" cy="34" r="1.1" fill="#FFFFFF"/>
+            <circle class="splash-bub-4" cx="26.5" cy="33.5" r="1.0" fill="#FBCFE8"/>
+          </g>
+        </g>
+        <path class="splash-glass-outline" d="M10.5 9.5H33.5L30.7 34.4C30.4 37.1 28.1 39.2 25.3 39.2H18.7C15.9 39.2 13.6 37.1 13.3 34.4L10.5 9.5Z" stroke="#F8F6FF" stroke-width="2.1" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="splash-wordmark">Pour</div>
+    <div class="splash-pill" id="splash-pill-label">FY 2027 · POUR</div>
+    <div class="splash-progress-track"><div class="splash-progress-bar"></div></div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('pour-splash');
+      var appEl = document.getElementById('app');
+      if (!splash) return;
+      var pillEl = document.getElementById('splash-pill-label');
+      if (pillEl) {
+        var nNow = new Date();
+        var nAdj = new Date(nNow.getTime() - 5 * 3600 * 1000);
+        if (nAdj.getFullYear() === 2026 && nAdj.getMonth() === 11 && nAdj.getDate() === 31) {
+          pillEl.textContent = "NYE 2026 · SPECIAL EVENT";
+          pillEl.classList.add('is-nye');
+        }
+      }
+      var dismissed = false;
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        splash.classList.add('is-exiting');
+        if (appEl) {
+          appEl.classList.add('app-entering');
+          setTimeout(function () { appEl.classList.remove('app-entering'); }, 620);
+        }
+        setTimeout(function () {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 580);
+      }
+      splash.addEventListener('click', dismissSplash);
+      splash.addEventListener('touchstart', dismissSplash, { passive: true });
+      setTimeout(dismissSplash, 1980);
+    })();
+  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
@@ -1902,6 +2434,34 @@
       function getLogSessionKey(log) {
         if (log && log.timestamp) return toSessionDateKey(log.timestamp);
         return (log && log.loggedDateKey) ? log.loggedDateKey : toSessionDateKey(new Date());
+      }
+
+      var NYE_EVENT_KEY = '2026-12-31';
+      function isNYELog(log) {
+        return getLogSessionKey(log) === NYE_EVENT_KEY;
+      }
+      function isNYEEventActive() {
+        return toSessionDateKey(new Date()) === NYE_EVENT_KEY;
+      }
+      function get2027Logs(logs) {
+        return (logs || []).filter(function (l) { return !isNYELog(l); });
+      }
+      function getNYECountdownInfo() {
+        var now = new Date();
+        var target = new Date(2027, 0, 1, 0, 0, 0, 0);
+        var diff = target.getTime() - now.getTime();
+        if (diff <= 0) {
+          return { afterMidnight: true, val: 'HAPPY 2027', sub: 'After-midnight NYE session' };
+        }
+        var totalSec = Math.floor(diff / 1000);
+        var hrs = Math.floor(totalSec / 3600);
+        var mins = Math.floor((totalSec % 3600) / 60);
+        var secs = totalSec % 60;
+        return {
+          afterMidnight: false,
+          val: pad2(hrs) + ':' + pad2(mins) + ':' + pad2(secs),
+          sub: 'until 2027'
+        };
       }
 
       function isLateNightLog(log) {
@@ -2848,7 +3408,9 @@
         var memberSet = {};
         group.memberIds.forEach(function (id) { memberSet[id] = true; });
         var members = allUsers.filter(function (u) { return memberSet[u.id]; });
-        var groupLogs = allLogs.filter(function (l) { return l.groupId === group.id || memberSet[l.userId]; });
+        var allGroupLogs = allLogs.filter(function (l) { return l.groupId === group.id || memberSet[l.userId]; });
+        var nyeGroupLogs = allGroupLogs.filter(isNYELog);
+        var groupLogs = get2027Logs(allGroupLogs);
 
         var totalDrinks = 0, totalStd = 0, totalOz = 0;
         var byDate = {}, byDrink = {}, byDrinkByUser = {}, activeMemberSet = {};
@@ -2889,10 +3451,14 @@
 
         var memberStats = members.map(function (u) {
           var uLogs = groupLogs.filter(function (l) { return l.userId === u.id; });
+          var uNyeLogs = nyeGroupLogs.filter(function (l) { return l.userId === u.id; });
+          var nyeTotal = uNyeLogs.reduce(function (acc, l) { return acc + (Number(l.quantity) || 1); }, 0);
+          var nyeStd = round1(uNyeLogs.reduce(function (acc, l) { return acc + (Number(l.standardDrinks) || 0); }, 0));
           var st = computeUserAnalytics(uLogs, 'all');
           var weekendTotal = uLogs.reduce(function (acc, l) { var sk = getLogSessionKey(l); return (sk >= friKey && sk <= sunKey) ? acc + (Number(l.quantity) || 1) : acc; }, 0);
           return {
             user: u, totalDrinks: st.totalDrinks, totalStd: st.totalStd, longestDry: st.longestDry,
+            nyeTotal: nyeTotal, nyeStd: nyeStd,
             afterMidnight: st.afterMidnightDrinks, weekendTotal: weekendTotal,
             topDrink: st.topDrinks[0] ? st.topDrinks[0].name : '—',
             loyaltyPct: st.topDrinks[0] ? st.topDrinks[0].pct : 0
@@ -2930,7 +3496,7 @@
         tab: 'log',
         obName: '', obColor: 'amber', obMode: 'create', obGroupName: '2027 Crew', obInviteCode: '',
         nlText: '', parsedItems: [], dateMode: 'today', customDateTime: toLocalDateTimeInputValue(new Date()), showAllRecent: false,
-        feedSub: 'activity', lbFilter: 'total',
+        feedSub: 'activity', lbFilter: (toSessionDateKey(new Date()) === '2026-12-31' ? 'nye' : 'total'),
         statsTimeframe: '2027', selectedHeatmapKey: null,
         sheet: null, wrappedDeck: null, toast: null, touchStartX: null
       };
@@ -3245,8 +3811,30 @@
             '</div>';
         }
 
+        var nyeBannerHtml = '';
+        if (isNYEEventActive()) {
+          var cd = getNYECountdownInfo();
+          var myNyeCount = userLogs.reduce(function (a, l) { return isNYELog(l) ? a + (Number(l.quantity) || 1) : a; }, 0);
+          nyeBannerHtml = '' +
+            '<div class="nye-event-card">' +
+              '<div class="nye-event-top">' +
+                '<span class="nye-badge"><span class="nye-pulse-dot"></span><span>Limited Event · Season 0</span></span>' +
+                '<button type="button" class="nye-recap-btn" data-action="open-nye-recap">NYE Recap' + (myNyeCount > 0 ? ' (' + myNyeCount + ')' : '') + '</button>' +
+              '</div>' +
+              '<div class="nye-main-row">' +
+                '<div>' +
+                  '<div style="font-size:17px;font-weight:800;letter-spacing:-0.02em;color:#FEF3C7;">New Year\'s Eve 2026</div>' +
+                  '<div id="nye-countdown-sub" style="font-size:11.5px;color:rgba(253,230,138,0.78);margin-top:2px;">' + cd.sub + '</div>' +
+                '</div>' +
+                '<div id="nye-countdown-val" class="nye-countdown">' + cd.val + '</div>' +
+              '</div>' +
+              '<div class="nye-note">Tonight\'s drinks (even past midnight) stay in NYE \'26 — your 2027 stats start completely fresh tomorrow.</div>' +
+            '</div>';
+        }
+
         return '' +
           '<main class="main-view">' +
+            nyeBannerHtml +
             sessionStripHtml +
             /* Minimal Quick-Log Input */
             '<section class="section" style="margin-bottom:24px;">' +
@@ -3313,7 +3901,7 @@
                               '<button type="button" class="log-row-simple" data-action="open-edit-log" data-id="' + item.id + '">' +
                                 '<div class="log-row-main">' +
                                   '<span class="cat-dot cat-' + item.category + '"></span>' +
-                                  '<div class="log-row-title">' + (item.quantity > 1 ? '<span class="tabular" style="color:#F472B6;margin-right:5px;">' + item.quantity + 'x</span>' : '') + escapeHtml(item.drinkName) + (isLateNightLog(item) ? '<span class="late-tag">Late</span>' : '') + '</div>' +
+                                  '<div class="log-row-title">' + (item.quantity > 1 ? '<span class="tabular" style="color:#F472B6;margin-right:5px;">' + item.quantity + 'x</span>' : '') + escapeHtml(item.drinkName) + (isNYELog(item) ? '<span class=\"nye-tag\">NYE \'26</span>' : '') + (isLateNightLog(item) ? '<span class="late-tag">Late</span>' : '') + '</div>' +
                                 '</div>' +
                                 '<span class="tabular" style="font-size:12px;color:var(--text-secondary);flex-shrink:0;">' + formatTime(item.timestamp) + '</span>' +
                               '</button>';
@@ -3364,7 +3952,7 @@
                   '<div class="feed-left">' +
                     '<div class="avatar av-' + author.avatarColor + '">' + escapeHtml(author.monogram) + '</div>' +
                     '<div class="feed-body">' +
-                      '<div class="feed-action"><strong>' + escapeHtml(author.displayName) + '</strong> logged <span class="tabular">' + l.quantity + 'x</span> ' + escapeHtml(l.drinkName) + '</div>' +
+                      '<div class="feed-action"><strong>' + escapeHtml(author.displayName) + '</strong> logged <span class="tabular">' + l.quantity + 'x</span> ' + escapeHtml(l.drinkName) + (isNYELog(l) ? '<span class=\"nye-tag\">NYE \'26</span>' : '') + '</div>' +
                       (l.note ? '<div class="feed-note">' + escapeHtml(l.note) + '</div>' : '') +
                       '<div class="feed-meta"><span>' + formatRelativeTime(l.timestamp) + '</span><span>·</span><span>' + l.standardDrinks + ' std</span></div>' +
                     '</div>' +
@@ -3375,8 +3963,11 @@
           }
         } else {
           var rows = gStats.memberStats.slice();
+          var hasAnyNye = isNYEEventActive() || rows.some(function (r) { return (r.nyeTotal || 0) > 0; });
+          if (ui.lbFilter === 'nye' && !hasAnyNye) ui.lbFilter = 'total';
           var metricKey = 'totalDrinks', unitLabel = 'drinks';
-          if (ui.lbFilter === 'standard') { metricKey = 'totalStd'; unitLabel = 'std'; }
+          if (ui.lbFilter === 'nye') { metricKey = 'nyeTotal'; unitLabel = "NYE '26"; }
+          else if (ui.lbFilter === 'standard') { metricKey = 'totalStd'; unitLabel = 'std'; }
           else if (ui.lbFilter === 'dry') { metricKey = 'longestDry'; unitLabel = 'dry days'; }
           else if (ui.lbFilter === 'weekend') { metricKey = 'weekendTotal'; unitLabel = 'wknd'; }
 
@@ -3388,7 +3979,8 @@
 
           bodyHtml = '' +
             '<div class="pill-row" style="margin-bottom:12px;">' +
-              '<button type="button" class="filter-pill ' + (ui.lbFilter === 'total' ? 'active' : '') + '" data-action="lb-filter" data-filter="total">Total Drinks</button>' +
+              (hasAnyNye ? '<button type="button" class="filter-pill nye-pill ' + (ui.lbFilter === 'nye' ? 'active' : '') + '" data-action="lb-filter" data-filter="nye">NYE \'26</button>' : '') +
+              '<button type="button" class="filter-pill ' + (ui.lbFilter === 'total' ? 'active' : '') + '" data-action="lb-filter" data-filter="total">2027 Total</button>' +
               '<button type="button" class="filter-pill ' + (ui.lbFilter === 'standard' ? 'active' : '') + '" data-action="lb-filter" data-filter="standard">Standard</button>' +
               '<button type="button" class="filter-pill ' + (ui.lbFilter === 'dry' ? 'active' : '') + '" data-action="lb-filter" data-filter="dry">Dry Streak</button>' +
               '<button type="button" class="filter-pill ' + (ui.lbFilter === 'weekend' ? 'active' : '') + '" data-action="lb-filter" data-filter="weekend">This Weekend</button>' +
@@ -3511,9 +4103,11 @@
       }
 
       function renderStatsTab() {
-        var userLogs = getUserLogs();
+        var allMyLogs = getUserLogs();
+        var nyeMyLogs = allMyLogs.filter(isNYELog);
+        var userLogs = ui.statsTimeframe === 'all' ? allMyLogs : get2027Logs(allMyLogs);
         var s = computeUserAnalytics(userLogs, ui.statsTimeframe);
-        var year2027 = computeUserAnalytics(userLogs, '2027');
+        var year2027 = computeUserAnalytics(get2027Logs(allMyLogs), '2027');
         var maxDow = Math.max(1, Math.max.apply(null, s.byDow));
         var maxMon = Math.max(1, Math.max.apply(null, s.byMonth));
         var maxTopDrink = s.topDrinks.length ? Math.max(1, s.topDrinks[0].count) : 1;
@@ -3567,13 +4161,16 @@
             '</div></section>' +
 
             '<section class="section"><div class="archetype-card"><div class="eyebrow">Drinking Personality</div><div class="archetype-badge">' + svgIcon('sparkles', 13) + '<span>' + escapeHtml(s.archetype.title) + '</span></div><div style="font-size:15px;color:var(--text-primary);line-height:1.45;">' + escapeHtml(s.archetype.reason) + '</div><div class="tabular" style="font-size:12px;color:var(--text-secondary);">Trigger metric: ' + escapeHtml(s.archetype.stat) + '</div></div></section>' +
+            ((isNYEEventActive() || nyeMyLogs.length > 0)
+              ? '<section class="section"><div class="nye-event-card" style="margin-bottom:0;"><div class="nye-event-top" style="margin-bottom:4px;"><span class="nye-badge"><span class="nye-pulse-dot"></span><span>NYE \'26 Warm-Up · Separate from 2027</span></span><button type="button" class="nye-recap-btn" data-action="open-nye-recap">View Recap</button></div><div style="font-size:13px;color:var(--text-secondary);">' + nyeMyLogs.reduce(function (a, l) { return a + (Number(l.quantity) || 1); }, 0) + ' drinks logged in NYE \'26 (excluded from 2027 totals &amp; Wrapped).</div></div></section>'
+              : '') +
           '</main>';
       }
 
       function renderWrappedTab() {
         var user = getCurrentUser();
         var group = getActiveGroup();
-        var myStats = computeUserAnalytics(getUserLogs(), 'all');
+        var myStats = computeUserAnalytics(get2027Logs(getUserLogs()), 'all');
         var gStats = group ? computeGroupAnalytics(group, state.users, state.logs) : null;
 
         return '' +
@@ -3610,7 +4207,7 @@
 
         var slideHtml = '';
         if (mode === 'me') {
-          var s = computeUserAnalytics(getUserLogs(), 'all');
+          var s = computeUserAnalytics(get2027Logs(getUserLogs()), 'all');
           if (slide === 0) {
             slideHtml = '<div class="eyebrow" style="color:#F472B6;">2027 · The Big Picture</div><div class="story-display accent" data-countup="' + s.totalDrinks + '">' + s.totalDrinks + '</div><div style="font-size:18px;font-weight:600;color:var(--text-secondary);margin-top:-8px;">total drinks logged in 2027</div><div class="kpi-grid" style="margin-top:12px;"><div class="card-compact"><div class="eyebrow">Standard Units</div><div class="kpi-value" style="font-size:26px;margin-top:4px;">' + s.totalStd + '</div></div><div class="card-compact"><div class="eyebrow">Active / Off</div><div class="kpi-value" style="font-size:26px;margin-top:4px;">' + s.activeDays + '<span style="color:var(--text-muted);font-size:18px;"> / ' + s.dryDays + '</span></div></div></div>';
           } else if (slide === 1) {
@@ -3702,6 +4299,45 @@
             '<p style="font-size:14px;color:var(--text-secondary);margin:0 0 14px;">This wipes all logged drinks and demo friends so you start clean on New Year\'s Day.</p>' +
             '<label style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border-subtle);margin-bottom:16px;cursor:pointer;"><input id="reset-keep-profile" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--pink);" /><span style="font-size:14px;">Keep my profile ready</span></label>' +
             '<div style="display:flex;gap:10px;"><button type="button" class="btn btn-secondary btn-full" data-action="close-sheet">Cancel</button><button type="button" class="btn btn-danger btn-full" data-action="confirm-reset">Clear Logs</button></div>';
+        } else if (type === 'nyeRecap') {
+          var myNyeLogs = getUserLogs().filter(isNYELog);
+          var myNyeTotal = myNyeLogs.reduce(function (a, l) { return a + (Number(l.quantity) || 1); }, 0);
+          var myNyeStd = round1(myNyeLogs.reduce(function (a, l) { return a + (Number(l.standardDrinks) || 0); }, 0));
+          var myNyeLate = myNyeLogs.reduce(function (a, l) { return isLateNightLog(l) ? a + (Number(l.quantity) || 1) : a; }, 0);
+          var drinkCounts = {};
+          myNyeLogs.forEach(function (l) { drinkCounts[l.drinkName] = (drinkCounts[l.drinkName] || 0) + (Number(l.quantity) || 1); });
+          var topNyeDrink = Object.keys(drinkCounts).sort(function (a, b) { return drinkCounts[b] - drinkCounts[a]; })[0] || 'None yet';
+          var grp = getActiveGroup();
+          var crewRowsHtml = '';
+          if (grp) {
+            var gs = computeGroupAnalytics(grp, state.users, state.logs);
+            var rankedNye = gs.memberStats.slice().sort(function (a, b) { return b.nyeTotal - a.nyeTotal; });
+            crewRowsHtml = '<div class="divider"></div><div class="eyebrow" style="color:#FDE68A;margin-bottom:10px;">Crew NYE \'26 Standings</div>' +
+              '<div style="display:flex;flex-direction:column;gap:8px;">' +
+              rankedNye.map(function (r, idx) {
+                return '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;">' +
+                  '<div style="display:flex;align-items:center;gap:10px;">' +
+                    '<span class="tabular" style="font-weight:800;width:18px;color:' + (idx === 0 && r.nyeTotal > 0 ? '#FBBF24' : 'var(--text-secondary)') + ';">' + (idx + 1) + '</span>' +
+                    '<div class="avatar av-' + r.user.avatarColor + '" style="width:30px;height:30px;font-size:11px;">' + escapeHtml(r.user.monogram) + '</div>' +
+                    '<span style="font-weight:600;font-size:14px;">' + escapeHtml(r.user.displayName) + '</span>' +
+                  '</div>' +
+                  '<span class="tabular" style="font-weight:800;color:#FEF3C7;">' + r.nyeTotal + ' <span style="font-size:11px;color:var(--text-secondary);font-weight:500;">drinks</span></span>' +
+                '</div>';
+              }).join('') + '</div>';
+          }
+          content = '' +
+            '<div class="sheet-header"><div><div class="nye-badge" style="margin-bottom:4px;"><span class="nye-pulse-dot"></span><span>Limited Event · Season 0</span></div><h2 class="sheet-title">NYE 2026 Recap</h2></div><button type="button" class="icon-btn" data-action="close-sheet" aria-label="Close">' + svgIcon('x', 18) + '</button></div>' +
+            '<div class="kpi-grid" style="margin-bottom:12px;">' +
+              '<div class="kpi-card"><div class="eyebrow">NYE Drinks</div><div class="kpi-value" style="color:#FDE68A;">' + myNyeTotal + '</div><div class="kpi-sub">' + myNyeStd + ' std units</div></div>' +
+              '<div class="kpi-card"><div class="eyebrow">After Midnight</div><div class="kpi-value">' + myNyeLate + '</div><div class="kpi-sub">12 AM – ' + getRolloverHour() + ' AM</div></div>' +
+            '</div>' +
+            '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+              '<span style="font-size:13px;color:var(--text-secondary);">Top NYE Pour</span>' +
+              '<strong style="font-size:14px;">' + escapeHtml(topNyeDrink) + '</strong>' +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">Archived separately from your 2027 stats &amp; Wrapped so your new year starts clean at 0.</div>' +
+            crewRowsHtml +
+            '<div style="margin-top:16px;"><button type="button" class="btn btn-primary btn-full" data-action="share-nye-recap">' + svgIcon('copy', 15) + '<span>Share NYE \'26 Recap</span></button></div>';
         } else if (type === 'settings') {
           var user = getCurrentUser(), group = getActiveGroup();
           content = '' +
@@ -3772,7 +4408,13 @@
           root.innerHTML = renderOnboarding() + renderToast();
         } else {
           var tabView = ui.tab === 'log' ? renderLogTab() : ui.tab === 'feed' ? renderFeedTab() : ui.tab === 'stats' ? renderStatsTab() : renderWrappedTab();
-          root.innerHTML = '<div class="app-shell">' + renderHeader() + tabView + renderBottomNav() + '</div>' + renderSheet() + renderWrappedStoryModal() + renderToast();
+          var hdrHtml = renderHeader();
+          if (ui.tabTransition) {
+            tabView = tabView.replace('<main class="main-view">', '<main class="main-view page-' + ui.tabTransition + '">');
+            hdrHtml = hdrHtml.replace('<div class="header-text">', '<div class="header-text hdr-' + ui.tabTransition + '">');
+          }
+          root.innerHTML = '<div class="app-shell">' + hdrHtml + tabView + renderBottomNav() + '</div>' + renderSheet() + renderWrappedStoryModal() + renderToast();
+          ui.tabTransition = '';
         }
 
         if (activeElId && (activeElId === 'nl-input' || activeElId === 'ob-name-input')) {
@@ -3912,8 +4554,19 @@
             saveState(); ui.tab = 'log'; playClink(740); spawnBurst(e.clientX, e.clientY, 24); render();
             showToast('Loaded full 2027 demo year + 4 friends');
             break;
-          case 'nav-tab':
-            ui.tab = el.getAttribute('data-tab'); window.scrollTo({ top: 0, behavior: 'instant' }); render(); break;
+          case 'nav-tab': {
+            var nextTab = el.getAttribute('data-tab');
+            if (nextTab === ui.tab) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              break;
+            }
+            var tabOrder = { log: 0, feed: 1, stats: 2, wrapped: 3 };
+            ui.tabTransition = (tabOrder[nextTab] || 0) >= (tabOrder[ui.tab] || 0) ? 'slide-next' : 'slide-prev';
+            ui.tab = nextTab;
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            render();
+            break;
+          }
           case 'nl-clear': ui.nlText = ''; ui.parsedItems = []; render(); break;
           case 'date-mode':
             ui.dateMode = el.getAttribute('data-mode');
@@ -4048,6 +4701,16 @@
             }
             break;
           }
+          case 'open-nye-recap': ui.sheet = { type: 'nyeRecap', data: {} }; render(); break;
+          case 'share-nye-recap': {
+            var uNye = getCurrentUser();
+            var mNye = getUserLogs().filter(isNYELog);
+            var totN = mNye.reduce(function (a, l) { return a + (Number(l.quantity) || 1); }, 0);
+            var stdN = round1(mNye.reduce(function (a, l) { return a + (Number(l.standardDrinks) || 0); }, 0));
+            var txtN = "Pour · NYE '26 Special Event\n" + (uNye ? uNye.displayName : 'Me') + ": " + totN + " drinks (" + stdN + " std units) ringing in 2027!";
+            shareOrCopy("Pour · NYE '26 Recap", txtN, "NYE '26 recap copied!");
+            break;
+          }
           case 'open-settings': ui.sheet = { type: 'settings', data: {} }; render(); break;
           case 'open-group-action': ui.sheet = { type: 'groupAction', data: {} }; render(); break;
           case 'close-sheet': ui.sheet = null; render(); break;
@@ -4148,6 +4811,14 @@
       initPwaAssets();
       render();
       CloudSync.init();
+      setInterval(function () {
+        var valEl = document.getElementById('nye-countdown-val');
+        if (!valEl) return;
+        var info = getNYECountdownInfo();
+        valEl.textContent = info.val;
+        var subEl = document.getElementById('nye-countdown-sub');
+        if (subEl) subEl.textContent = info.sub;
+      }, 1000);
     })();
   </script>
 </body>
