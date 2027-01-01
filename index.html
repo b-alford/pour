@@ -470,6 +470,7 @@
       padding-right: 44px;
     }
 
+    .nl-clear[hidden] { display: none; }
     .nl-clear {
       position: absolute;
       right: 6px;
@@ -1549,6 +1550,8 @@
     }
 
     .repeat-btn {
+      max-width: 46%;
+      overflow-wrap: anywhere;
       min-height: 36px;
       padding: 0 12px;
       border-radius: var(--radius-pill);
@@ -2323,6 +2326,25 @@
     #member-profile .donut-wrap { flex-wrap: wrap; justify-content: center; }
     #member-profile .donut-legend { min-width: 160px; }
     #member-profile .empty-state { color: var(--text-secondary); margin-top: 18px; }
+    .log-hero-card .input-box:focus { box-shadow: 0 0 0 3px #A78BFA33; }
+    .log-hero-card .chip-mini-btn { min-width: 30px; min-height: 34px; }
+    .entry-title { display: block; margin-bottom: 10px; font-size: 18px; font-weight: 700; }
+    .entry-help { color: var(--text-secondary); font-size: 12px; line-height: 1.5; margin: 8px 0; }
+    .nl-input { font-size: 16px; border-color: #8371AF; }
+    .parsed-chip { width: 100%; flex-wrap: wrap; padding: 10px; min-width: 0; }
+    .drink-label { flex: 1; min-width: 62px; overflow-wrap: anywhere; font-weight: 700; }
+    .strength { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center; gap: 8px; margin: 6px 0; }
+    .strength label { font-size: 12px; color: var(--text-secondary); }
+    .strength input { display: block; font-size: 16px; min-height: 44px; padding: 8px 5px; text-align: center; margin-top: 4px; appearance: textfield; }
+    .strength input::-webkit-inner-spin-button { appearance: none; }
+    .strength output { grid-column: span 2; text-align: right; font-size: 13px; }
+    .strength .invalid { color: #FDA4AF; }
+    .zero-btn { background: #29213E; border: 1px solid #554776; color: #D8C9FF; padding: 7px 2px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+    .roster-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+    .roster-row .btn { min-height: 40px; padding: 6px 10px; font-size: 13px; }
+    .roster-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .roster-row small { display: block; color: var(--text-secondary); }
+    #crew-notice { position: fixed; top: calc(10px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 110; width: min(92%,440px); background: #211835; border: 1px solid #675086; border-radius: 16px; color: white; padding: 14px; box-shadow: 0 8px 30px #0006; pointer-events: none; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -2334,6 +2356,7 @@
   <div class="grain-overlay" aria-hidden="true"></div>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div id="app"></div>
+  <div id="crew-notice" role="status" hidden></div>
   <dialog id="member-profile" aria-labelledby="member-name"></dialog>
   <div id="pour-splash" role="presentation" aria-hidden="true">
     <div class="splash-conic"></div>
@@ -2789,7 +2812,7 @@
         var maxFutureMin = nowMin + 14 * 60;
 
         var drinks = recent.map(function (l) {
-          var std = Number(l.standardDrinks) || (Number(l.quantity) || 1);
+          var std = logStd(l);
           var tMin = new Date(l.timestamp).getTime() / 60000;
           return {
             startMin: tMin,
@@ -2990,7 +3013,16 @@
           } catch (e) { return null; }
         },
         save: function (obj) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); }
+          catch (e) {
+            // Friend photos can be downloaded again. Preserve identity, groups and logs first.
+            try {
+              var compact = Object.assign({}, obj, { users: obj.users.map(function (u) {
+                return u.id === obj.currentUserId ? u : Object.assign({}, u, { avatarPhoto: '' });
+              }) });
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+            } catch (err) { showNotice('Browser storage full. Export a backup in Settings before leaving.'); }
+          }
         }
       };
 
@@ -3053,42 +3085,53 @@
 
           var grpRef = self.db.collection('groups').doc(code);
 
-          // Ensure current user profile is synced into this group
-          var me = getCurrentUser();
-          if (me) {
-            grpRef.collection('members').doc(me.id).set({
-              id: me.id,
-              displayName: me.displayName,
-              monogram: me.monogram,
-              avatarColor: me.avatarColor,
-              avatarPhoto: me.avatarPhoto || '',
-              tbwLiters: me.tbwLiters || null,
-              hasBodyMetrics: !!me.hasBodyMetrics
-            }, { merge: true }).catch(function () {});
-          }
-
-          // 1. Group doc listener
-          var u1 = grpRef.onSnapshot(function (snap) {
-            if (!snap.exists || state.isDemo) return;
+          // The group document is authoritative. A cached profile must never rejoin a removed member.
+          var synced = false;
+          var u1 = grpRef.onSnapshot({ includeMetadataChanges: true }, function (snap) {
+            if (!snap.exists || state.isDemo || self.activeCode !== code) return;
             var data = snap.data();
-            var localG = state.groups.find(function (g) { return g.inviteCode === code; });
-            if (localG && data) {
-              localG.name = data.name || localG.name;
-              if (Array.isArray(data.memberIds)) localG.memberIds = data.memberIds;
-              saveState();
-              render();
+            if (!Array.isArray(data.memberIds)) return;
+            // Older clients could overwrite a simultaneous join. Only an explicit removal
+            // should evict a saved identity when migrating an existing roster.
+            var removed = Array.isArray(data.removedIds) ? data.removedIds : [];
+            if (removed.includes(state.currentUserId)) {
+              if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+              self.detachListeners();
+              state.groups = state.groups.filter(function (g) { return g.id !== group.id; });
+              var me = getCurrentUser();
+              if (me) me.groupIds = (me.groupIds || []).filter(function (id) { return id !== group.id; });
+              state.activeGroupId = null;
+              ui.sheet = null;
+              saveState(); render(); showNotice('You are no longer in this group.');
+              return;
             }
-          }, function () {});
+            group.name = data.name || group.name;
+            group.createdBy = data.createdBy || group.createdBy;
+            group.memberIds = data.memberIds.filter(function (id) { return !removed.includes(id); });
+            if (!group.memberIds.includes(state.currentUserId) && !snap.metadata.fromCache && !synced) {
+              var currentId = state.currentUserId;
+              grpRef.collection('members').doc(currentId).get().then(function (profile) {
+                if (profile.exists && self.activeCode === code && state.currentUserId === currentId) {
+                  return grpRef.update({ memberIds: firebase.firestore.FieldValue.arrayUnion(currentId) });
+                }
+              }).catch(function () { showNotice('Could not refresh group membership.'); });
+            }
+            if (!synced && !snap.metadata.fromCache && group.memberIds.includes(state.currentUserId)) {
+              synced = true;
+              self.syncProfile(getCurrentUser());
+            }
+            saveState();
+            refreshFromCloud();
+          }, function () { showNotice('Group sync unavailable. Your saved group is still on this device.'); });
 
           // 2. Members listener
           var u2 = grpRef.collection('members').onSnapshot(function (snap) {
-            if (state.isDemo) return;
+            if (state.isDemo || self.activeCode !== code) return;
             var changed = false;
-            var ids = [];
             snap.forEach(function (doc) {
               var m = doc.data();
               if (!m || !m.id) return;
-              ids.push(m.id);
+              if (m.id === state.currentUserId) return;
               var existing = state.users.find(function (u) { return u.id === m.id; });
               if (existing) {
                 if (existing.displayName !== m.displayName || existing.monogram !== m.monogram || existing.avatarColor !== m.avatarColor || (existing.avatarPhoto || '') !== (m.avatarPhoto || '') || existing.tbwLiters !== (m.tbwLiters || null)) {
@@ -3115,21 +3158,18 @@
                 changed = true;
               }
             });
-            var localG = state.groups.find(function (g) { return g.inviteCode === code; });
-            if (localG && ids.length) {
-              ids.forEach(function (mid) {
-                if (localG.memberIds.indexOf(mid) === -1) {
-                  localG.memberIds.push(mid);
-                  changed = true;
-                }
-              });
-            }
-            if (changed) { saveState(); render(); }
+            if (changed) { saveState(); refreshFromCloud(); }
           }, function () {});
 
           // 3. Real-time Logs listener
-          var u3 = grpRef.collection('logs').onSnapshot(function (snap) {
-            if (state.isDemo) return;
+          var initialLogs = true;
+          var u3 = grpRef.collection('logs').onSnapshot({ includeMetadataChanges: true }, function (snap) {
+            if (state.isDemo || self.activeCode !== code || snap.metadata.fromCache) return;
+            var additions = snap.docChanges().filter(function (change) {
+              return change.type === 'added' && !change.doc.metadata.hasPendingWrites;
+            }).map(function (change) { return change.doc.data(); });
+            if (!initialLogs) notifyNewLogs(group, additions);
+            initialLogs = false;
             var remoteLogs = [];
             var remoteIds = {};
             snap.forEach(function (doc) {
@@ -3147,8 +3187,8 @@
               return new Date(b.timestamp) - new Date(a.timestamp);
             });
             saveState();
-            render();
-          }, function () {});
+            refreshFromCloud();
+          }, function () { showNotice('Group logs could not sync.'); });
 
           self.unsubs = [u1, u2, u3];
         },
@@ -3186,15 +3226,19 @@
           }
           var grpRef = self.db.collection('groups').doc(upper);
           grpRef.get().then(function (snap) {
-            if (!snap.exists) {
+            if (!snap.exists || !snap.data().id) {
               onResult(null);
               return;
             }
             var data = snap.data();
             var members = Array.isArray(data.memberIds) ? data.memberIds.slice() : [];
             if (members.indexOf(user.id) === -1) members.push(user.id);
-            grpRef.set({ memberIds: members }, { merge: true }).catch(function () {});
-            grpRef.collection('members').doc(user.id).set({
+            var batch = self.db.batch();
+            batch.update(grpRef, {
+              memberIds: firebase.firestore.FieldValue.arrayUnion(user.id),
+              removedIds: firebase.firestore.FieldValue.arrayRemove(user.id)
+            });
+            batch.set(grpRef.collection('members').doc(user.id), {
               id: user.id,
               displayName: user.displayName,
               monogram: user.monogram,
@@ -3202,22 +3246,22 @@
               avatarPhoto: user.avatarPhoto || '',
               tbwLiters: user.tbwLiters || null,
               hasBodyMetrics: !!user.hasBodyMetrics
-            }, { merge: true }).catch(function () {});
-            onResult({
-              id: data.id || uid('grp'),
+            }, { merge: true });
+            return batch.commit().then(function () { onResult({
+              id: data.id,
               name: data.name || ('Crew ' + upper),
               inviteCode: upper,
-              createdBy: data.createdBy || user.id,
+              createdBy: data.createdBy || null,
               memberIds: members,
               createdAt: data.createdAt || new Date().toISOString()
-            });
+            }); });
           }).catch(function () { onResult(null); });
         },
 
         syncProfile: function (user) {
           if (!this.ready || !this.db || state.isDemo || !user) return;
           var group = getActiveGroup();
-          if (!group || !group.inviteCode) return;
+          if (!group || !group.inviteCode || !group.memberIds.includes(user.id)) return;
           this.db.collection('groups').doc(group.inviteCode.toUpperCase())
             .collection('members').doc(user.id).set({
               id: user.id,
@@ -3232,15 +3276,16 @@
 
         upsertLog: function (entry) {
           if (!this.ready || !this.db || state.isDemo || !entry) return;
-          var group = getActiveGroup();
-          if (!group || !group.inviteCode) return;
+          var group = state.groups.find(function (g) { return g.id === entry.groupId; });
+          if (!group || !group.inviteCode || !group.memberIds.includes(state.currentUserId)) return;
           this.db.collection('groups').doc(group.inviteCode.toUpperCase())
             .collection('logs').doc(entry.id).set(entry, { merge: true }).catch(function () {});
         },
 
         deleteLog: function (logId) {
           if (!this.ready || !this.db || state.isDemo || !logId) return;
-          var group = getActiveGroup();
+          var entry = state.logs.find(function (l) { return l.id === logId; });
+          var group = entry && state.groups.find(function (g) { return g.id === entry.groupId; });
           if (!group || !group.inviteCode) return;
           this.db.collection('groups').doc(group.inviteCode.toUpperCase())
             .collection('logs').doc(logId).delete().catch(function () {});
@@ -3419,6 +3464,11 @@
           .trim();
         if (!norm) return null;
 
+        // Keep generic names ahead of the brand aliases and fuzzy matching.
+        if (!isShot && /^(?:hard )?(?:ciders?|lagers?|beers?)$/.test(norm)) {
+          return { name: titleCaseDrink(norm.replace(/s$/, '')), cat: 'Beer', std: 1, oz: 12 };
+        }
+
         // 1. Exact alias match (try with 'shot' suffix first if shot context)
         var candidates = [];
         if (isShot && !/\bshot\b/.test(norm)) candidates.push(norm + ' shot');
@@ -3469,7 +3519,7 @@
         { rx: /\b(double ipa|dipa|imperial ipa)\b/i, cat: 'Beer', std: 1.6, oz: 12, defaultName: 'Double IPA' },
         { rx: /\b(ipa|hazy|craft beer|craft)\b/i, cat: 'Beer', std: 1.3, oz: 12, defaultName: 'IPA' },
         { rx: /\b(miller lite|miller|mich ultra|michelob|ultra|coors light|coors|bud light|light beer|natty light|natty|busch light|keystone)\b/i, cat: 'Beer', std: 0.8, oz: 12, defaultName: 'Light Beer' },
-        { rx: /\b(angry orchard|cider|modelo|corona|heineken|pbr|guinness|stout|lager|pilsner|ale|beer|beers|brew|brews|pint|pints)\b/i, cat: 'Beer', std: 1.0, oz: 12, defaultName: 'Beer' },
+        { rx: /\b(angry orchard|ciders?|modelo|corona|heineken|pbr|guinness|stout|lager|pilsner|ale|beer|beers|brew|brews|pint|pints)\b/i, cat: 'Beer', std: 1.0, oz: 12, defaultName: 'Beer' },
         { rx: /\b(white claw|truly|high noon|surfside|sun cruiser|twisted tea|happy dad|nutrl|seltzer|seltzers|hard seltzer)\b/i, cat: 'Seltzer', std: 1.0, oz: 12, defaultName: 'Seltzer' },
         { rx: /\b(fireball|jager|jagermeister|rumple|rumpleminze|green tea shot|lemon drop|tequila|vodka|whiskey|bourbon|jameson|shot|shots|shooter|shooters)\b/i, cat: 'Shot', std: 1.0, oz: 1.5, defaultName: 'Shot' },
         { rx: /\b(gin & tonic|gin and tonic|g&t|rum and coke|rum & coke|jack and coke|jack & coke|margarita|marg|espresso martini|martini|old fashioned|negroni|mojito|aperol spritz|spritz|moscow mule|mule|paloma|whiskey sour|cosmopolitan|manhattan|mixed drink|cocktail|cocktails|vodka soda|vodka cran|tequila soda|ranch water)\b/i, cat: 'Cocktail', std: 1.5, oz: 6, defaultName: 'Cocktail' },
@@ -3498,6 +3548,198 @@
         }).join(' ');
       }
 
+      // U.S. standard drink = 0.6 fl oz pure alcohol (NIAAA).
+      function precise(n) { return Math.round(n * 10000) / 10000; }
+      function logStd(log) {
+        return log.standardDrinks == null ? Number(log.quantity) || 1 : Number(log.standardDrinks);
+      }
+      function perDrink(log) { return precise(logStd(log) / Math.max(1, Number(log.quantity) || 1)); }
+
+      function readStrength(chunk) {
+        var abv = null, oz = null, std = null;
+        var na = /\b(?:non[\s-]?alcoholic|alcohol[\s-]?free|zero alcohol|n\/?a|mocktails?)\b/i.test(chunk);
+        var name = chunk.replace(/(\d)\s*percent\b/i, '$1%').replace(/\babv\s*(\d+(?:\.\d+)?)\s*%?/i, '$1% ')
+          .replace(/(-?(?:\d+\.?\d*|\.\d+))\s*(?:std(?:s|\.|\.?\s*drinks?)?|standard(?:\s+drinks?)?|units?)\b(?:\s+each)?/i,
+            function (_, n) { std = Number(n); return ' '; })
+          .replace(/(-?(?:\d+\.?\d*|\.\d+))\s*(?:%(\s*abv\b)?|abv\b)/i,
+            function (_, n) { abv = Number(n); return ' '; })
+          .replace(/(-?(?:\d+\.?\d*|\.\d+))[\s-]*(fl\.?\s*oz|oz|ounces?|ml|liters?|l)\b/i,
+            function (_, n, unit) {
+              oz = precise(Number(n) * (/^ml$/i.test(unit) ? 1/29.57353 : /^l/i.test(unit) ? 1000/29.57353 : 1));
+              return ' ';
+            })
+          .replace(/\b(?:at|abv|with)\s*$/i, '').replace(/\s+/g, ' ').trim();
+        if (na && std == null && abv == null) std = 0;
+        if (!name || /^(?:\d+|a|an)$/i.test(name)) name = (name + ' Drink').trim();
+        return { name: name, oz: oz, std: std, abv: abv, na: na };
+      }
+
+      function applyStrength(item, spec) {
+        var size = spec.oz == null ? item.volumeOzUnit : spec.oz;
+        var pct = spec.abv == null ? item.standardDrinkUnit * 60 / item.volumeOzUnit : spec.abv;
+        if (spec.std != null) item.standardDrinkUnit = spec.std;
+        else if (spec.abv != null || spec.oz != null) item.standardDrinkUnit = precise(size * pct / 60);
+        item.volumeOzUnit = size;
+        if (spec.na && !/non[\s-]?alcoholic|alcohol[\s-]?free|\bn\/?a\b|mocktail|zero alcohol/i.test(item.drinkName)) {
+          item.drinkName = 'NA ' + item.drinkName;
+        }
+        item.drinkName = item.drinkName.replace(/^na\b/i, 'NA');
+        return item;
+      }
+
+      function strengthFields(item, index) {
+        var pct = item.volumeOzUnit > 0 ? precise(item.standardDrinkUnit * 60 / item.volumeOzUnit) : '';
+        function field(label, key, value) {
+          return '<label>' + label + '<input class="input-box tabular" type="number" inputmode="decimal" step="any" required min="0" ' +
+            (key === 'abv' ? 'max="100" ' : '') + 'data-strength="' + key + '" value="' + escapeHtml(value) + '"></label>';
+        }
+        return '<div class="strength" data-item="' + index + '">' +
+          field('US fl oz', 'oz', item.volumeOzUnit) + field('ABV %', 'abv', pct) +
+          field('Std / drink', 'std', item.standardDrinkUnit) +
+          '<button type="button" class="zero-btn" data-action="zero-strength">0% · NA</button>' +
+          '<output class="tabular"></output></div>';
+      }
+
+      function updateStrength(box, changed) {
+        var oz = box.querySelector('[data-strength=oz]'), pct = box.querySelector('[data-strength=abv]');
+        var std = box.querySelector('[data-strength=std]'), edit = box.dataset.item === 'edit';
+        var item = edit ? ui.sheet.data : ui.parsedItems[Number(box.dataset.item)];
+        if (changed === 'std') pct.value = oz.valueAsNumber > 0 && std.value !== '' ? precise(std.valueAsNumber * 60 / oz.valueAsNumber) : '';
+        else if (changed) std.value = oz.value !== '' && pct.value !== '' ? precise(oz.valueAsNumber * pct.valueAsNumber / 60) : '';
+        var valid = oz.valueAsNumber > 0 && pct.validity.valid && std.validity.valid && Number.isFinite(std.valueAsNumber * item.quantity);
+        var out = box.querySelector('output');
+        out.textContent = valid ? precise(std.valueAsNumber * item.quantity) + ' std total' : 'Check size & ABV (0–100%)';
+        out.classList.toggle('invalid', !valid);
+        if (valid && changed) {
+          if (edit) { item.unitStd = std.valueAsNumber; item.unitOz = oz.valueAsNumber; }
+          else { item.standardDrinkUnit = std.valueAsNumber; item.volumeOzUnit = oz.valueAsNumber; }
+        }
+        return valid;
+      }
+
+      function validStrengths() {
+        return Array.from(document.querySelectorAll('.strength')).every(function (box) {
+          if (updateStrength(box)) return true;
+          box.querySelector('input').focus();
+          return false;
+        });
+      }
+
+      function showNotice(text) {
+        var notice = document.getElementById('crew-notice');
+        notice.hidden = false;
+        notice.textContent = text;
+        clearTimeout(notice.timer);
+        notice.timer = setTimeout(function () { notice.hidden = true; }, 4500);
+      }
+
+      function canNotify() {
+        return 'ServiceWorkerRegistration' in window && window.isSecureContext && 'Notification' in window && 'serviceWorker' in navigator &&
+          'showNotification' in ServiceWorkerRegistration.prototype;
+      }
+
+      async function toggleDeviceAlerts() {
+        if (state.deviceAlerts && Notification.permission === 'granted') {
+          state.deviceAlerts = false;
+        } else {
+          try {
+            if (await Notification.requestPermission() !== 'granted') {
+              showNotice('Notifications are off. Check your browser permissions.');
+              return;
+            }
+            await navigator.serviceWorker.register('./pour-notifications.js');
+            state.deviceAlerts = true;
+            state.crewAlerts = true;
+          } catch (e) { showNotice('Device alerts unavailable. Use in-app alerts instead.'); return; }
+        }
+        saveState();
+        render();
+      }
+
+      function notifyNewLogs(group, added) {
+        if (!state.crewAlerts || !added.length || group.id !== state.activeGroupId) return;
+        var others = added.filter(function (l) {
+          return l.userId !== state.currentUserId && group.memberIds.includes(l.userId) &&
+            !(group.hiddenIds || []).includes(l.userId);
+        });
+        if (!others.length) return;
+        var first = others[0];
+        showNotice(others.length === 1 ? getUserById(first.userId).displayName + ' logged ' +
+          (first.quantity > 1 ? first.quantity + ' × ' : '') + first.drinkName :
+          others.length + ' new entries in ' + group.name);
+        if (state.deviceAlerts && document.hidden && canNotify() && Notification.permission === 'granted') {
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (reg) return reg.showNotification('Pour', { body: 'New activity in your group', tag: 'pour-crew' });
+          }).catch(function () {});
+        }
+      }
+
+      function alertSettings() {
+        return '<div class="card-compact" style="margin-bottom:10px">' +
+          '<div class="roster-row"><span>New drink alerts</span><button class="btn btn-secondary" data-action="crew-alerts" aria-pressed="' + !!state.crewAlerts + '">' + (state.crewAlerts ? 'On' : 'Off') + '</button></div>' +
+          '<div class="entry-help">See new logs from your active group while Pour is running.</div>' +
+          (state.crewAlerts && canNotify() ? '<div class="roster-row"><span>Device alerts<small>While this tab runs in the background</small></span><button class="btn btn-secondary" data-action="device-alerts">' +
+            (state.deviceAlerts && Notification.permission === 'granted' ? 'Disable' : 'Enable') + '</button></div>' : '') + '</div>';
+      }
+
+      function visibleMember(group, id) {
+        return group.memberIds.includes(id) && !(group.hiddenIds || []).includes(id);
+      }
+
+      function groupControls(group) {
+        if (!group) return '';
+        var owner = group.createdBy === state.currentUserId;
+        return '<div class="card-compact"><div class="eyebrow">Active group</div>' +
+          (owner ? '<div class="roster-row"><input class="input-box" id="crew-name" aria-label="Group name" maxlength="48" value="' +
+            escapeHtml(ui.sheet.data.name == null ? group.name : ui.sheet.data.name) + '"><button class="btn btn-secondary" data-action="rename-crew">Rename</button></div>' :
+            '<strong>' + escapeHtml(group.name) + '</strong>') +
+          '<div class="entry-help">Code ' + escapeHtml(group.inviteCode) + ' · Your group stays selected on this browser.</div>' +
+          group.memberIds.map(function (id) {
+            var u = getUserById(id), me = id === state.currentUserId;
+            var hidden = !visibleMember(group, id);
+            var logs = state.logs.filter(function (l) { return l.groupId === group.id && l.userId === id; });
+            return '<div class="roster-row"><div' + memberLink(u) + '>' + renderAvatarHtml(u) + '</div>' +
+              '<span>' + escapeHtml(u.displayName) + (me ? ' (you)' : '') +
+              '<small>' + (id === group.createdBy ? 'Creator · ' : '') + escapeHtml(id.slice(-5)) + ' · ' +
+              (logs.length ? 'Last log ' + formatRelativeTime(logs[0].timestamp) : 'No logs') + '</small></span>' +
+              (!me ? '<button class="btn btn-secondary" data-action="' + (owner ? 'remove-member' : 'hide-member') +
+              '" data-id="' + escapeHtml(id) + '">' + (owner ? 'Remove' : hidden ? 'Show' : 'Hide') + '</button>' : '') + '</div>';
+          }).join('') +
+          '<div class="entry-help">' + (owner ? 'Removing a member keeps their logs archived. They can rejoin with the code.' :
+          'Hide duplicates on this device. Only the creator can remove members for everyone.') + '</div></div><div class="divider"></div>';
+      }
+
+      async function editCrew(id) {
+        var group = getActiveGroup();
+        if (!group || group.createdBy !== state.currentUserId || id === state.currentUserId) return;
+        var name = id ? '' : document.getElementById('crew-name').value.trim();
+        if (!id && !name) { showNotice('Enter a group name'); return; }
+        if (id && (!group.memberIds.includes(id) || !confirm('Remove ' + getUserById(id).displayName +
+            ' (' + id.slice(-5) + ') from ' + group.name + '? Their logs will stay archived.'))) return;
+        if (!state.isDemo) {
+          if (!CloudSync.ready || !navigator.onLine) { showNotice('Connect to edit the group.'); return; }
+          var ref = CloudSync.db.collection('groups').doc(group.inviteCode);
+          try {
+            await CloudSync.db.runTransaction(async function (tx) {
+              var snap = await tx.get(ref);
+              if (!snap.exists || snap.data().createdBy !== state.currentUserId || snap.data().id !== group.id) throw Error('Group changed');
+              if (id) {
+                tx.update(ref, {
+                  memberIds: firebase.firestore.FieldValue.arrayRemove(id),
+                  removedIds: firebase.firestore.FieldValue.arrayUnion(id)
+                });
+                tx.delete(ref.collection('members').doc(id));
+              } else tx.update(ref, { name: name });
+            });
+          } catch (e) { showNotice('Could not update the group. Check your connection and creator access.'); return; }
+        }
+        if (id) group.memberIds = group.memberIds.filter(function (key) { return key !== id; });
+        else group.name = name;
+        saveState();
+        render();
+        showNotice(id ? 'Member removed' : 'Group renamed');
+      }
+
       function parseNaturalDrinkInput(text) {
         var input = String(text || '').trim();
         if (!input) return [];
@@ -3524,7 +3766,8 @@
         var results = [];
         chunks.forEach(function (chunk) {
           var qty = 1;
-          var remainder = chunk;
+          var spec = readStrength(chunk);
+          var remainder = spec.name;
           var digitMatch = remainder.match(/^(\d{1,2})\s*(?:x\b)?\s*(.*)$/i);
           if (digitMatch) {
             qty = Math.max(1, Math.min(30, parseInt(digitMatch[1], 10) || 1));
@@ -3553,14 +3796,14 @@
 
           var canonical = matchCanonicalDrink(remainder, isShot);
           if (canonical) {
-            results.push({
+            results.push(applyStrength({
               tempId: uid('parsed'),
               drinkName: canonical.name,
               category: canonical.cat,
               quantity: qty,
               standardDrinkUnit: canonical.std,
               volumeOzUnit: canonical.oz
-            });
+            }, spec));
             return;
           }
 
@@ -3572,14 +3815,14 @@
           for (var r = 0; r < DRINK_RULES.length; r++) {
             if (DRINK_RULES[r].rx.test(remainder)) { matchedRule = DRINK_RULES[r]; break; }
           }
-          results.push({
+          results.push(applyStrength({
             tempId: uid('parsed'),
             drinkName: titleCaseDrink(remainder) || (matchedRule ? matchedRule.defaultName : 'Drink'),
             category: matchedRule ? matchedRule.cat : (isShot ? 'Shot' : 'Other'),
             quantity: qty,
             standardDrinkUnit: matchedRule ? matchedRule.std : 1.0,
             volumeOzUnit: matchedRule ? matchedRule.oz : (isShot ? 1.5 : 8.0)
-          });
+          }, spec));
         });
         return results;
       }
@@ -3756,7 +3999,7 @@
           if (hr >= 0 && hr < 5) afterMidnightDrinks += q;
         });
 
-        totalStd = round1(totalStd);
+        totalStd = precise(totalStd);
         totalOz = round1(totalOz);
         var activeDayKeys = Object.keys(byDate).sort();
         var activeDays = activeDayKeys.length;
@@ -3859,9 +4102,9 @@
       function computeGroupAnalytics(group, allUsers, allLogs) {
         if (!group) return null;
         var memberSet = {};
-        group.memberIds.forEach(function (id) { memberSet[id] = true; });
+        group.memberIds.forEach(function (id) { memberSet[id] = visibleMember(group, id); });
         var members = allUsers.filter(function (u) { return memberSet[u.id]; });
-        var allGroupLogs = allLogs.filter(function (l) { return l.groupId === group.id || memberSet[l.userId]; });
+        var allGroupLogs = allLogs.filter(function (l) { return l.groupId === group.id && memberSet[l.userId]; });
         var nyeGroupLogs = allGroupLogs.filter(isNYELog);
         var groupLogs = get2027Logs(allGroupLogs);
 
@@ -3962,7 +4205,11 @@
 
       function showToast(message, undoLogIds) {
         if (ui.toast && ui.toast.timerId) clearTimeout(ui.toast.timerId);
-        var timer = setTimeout(function () { ui.toast = null; render(); }, 5000);
+        var timer = setTimeout(function () {
+          ui.toast = null;
+          var toast = document.querySelector('#app .toast');
+          if (toast) toast.remove();
+        }, 5000);
         ui.toast = { message: message, undoLogIds: undoLogIds || null, timerId: timer };
         render();
       }
@@ -3992,12 +4239,12 @@
         items.forEach(function (it, idx) {
           var stamp = new Date(dt.getTime() + idx * 1000);
           var qty = Math.max(1, Number(it.quantity) || 1);
-          var stdUnit = Number(it.standardDrinkUnit) || 1.0;
+          var stdUnit = it.standardDrinkUnit == null ? 1 : Number(it.standardDrinkUnit);
           var ozUnit = Number(it.volumeOzUnit || it.volumeOz) || 12;
           var entry = {
             id: uid('log'), userId: user.id, groupId: state.activeGroupId || null,
             drinkName: it.drinkName || it.name || 'Drink', category: it.category || 'Other',
-            quantity: qty, standardDrinks: round1(qty * stdUnit), volumeOz: round1(qty * ozUnit),
+            quantity: qty, standardDrinks: precise(qty * stdUnit), volumeOz: precise(qty * ozUnit),
             timestamp: stamp.toISOString(), loggedDateKey: key, note: it.note || '', cheersUserIds: []
           };
           state.logs.unshift(entry);
@@ -4040,6 +4287,7 @@
         userLogs.forEach(function (l) {
           var key = (l.drinkName || '').toLowerCase().trim();
           if (!key) return;
+          key += '|' + perDrink(l) + '|' + precise(l.volumeOz / (l.quantity || 1));
           var qty = Number(l.quantity) || 1;
           var ts = new Date(l.timestamp).getTime() || 0;
           var isCurrentSession = getLogSessionKey(l) === todayKey;
@@ -4050,8 +4298,8 @@
               count: 0,
               sessionCount: 0,
               lastTs: 0,
-              standardDrinkUnit: round1((Number(l.standardDrinks) || 1) / Math.max(1, qty)),
-              volumeOz: round1((Number(l.volumeOz) || 12) / Math.max(1, qty))
+              standardDrinkUnit: perDrink(l),
+              volumeOz: precise((Number(l.volumeOz) || 12) / Math.max(1, qty))
             };
           }
           counts[key].count += qty;
@@ -4199,7 +4447,7 @@
             '<header class="top-header">' +
               '<div class="header-left"><div class="header-text">' +
                 '<h1 class="header-title">' + escapeHtml(group ? group.name : 'Social Feed') + '</h1>' +
-                '<div class="header-sub">' + (group ? '<span class="live-dot"></span><span>' + group.memberIds.length + ' members active</span>' : 'Solo mode') + '</div>' +
+                '<div class="header-sub">' + (group ? '<span class="live-dot"></span><span>' + group.memberIds.filter(function (id) { return visibleMember(group, id); }).length + ' members active</span>' : 'Solo mode') + '</div>' +
               '</div></div>' +
               '<div class="header-actions">' +
                 (group ? '<button type="button" class="pill-badge accent" data-action="copy-invite" style="cursor:pointer;"><span>' + escapeHtml(group.inviteCode) + '</span>' + svgIcon('copy', 13) + '</button>'
@@ -4230,6 +4478,37 @@
           '</header>';
       }
 
+      function renderDrinkPreview() {
+        var parsedHtml = '';
+        if (ui.parsedItems.length > 0) {
+          var totalParsedQty = ui.parsedItems.reduce(function (a, b) { return a + b.quantity; }, 0);
+          parsedHtml = '' +
+            '<div class="parsed-tray">' +
+              '<div class="parsed-chips">' +
+                ui.parsedItems.map(function (it, idx) {
+                  return '' +
+                    '<div class="parsed-chip">' +
+                      '<span class="cat-dot cat-' + it.category + '"></span>' +
+                      '<div class="parsed-chip-qty">' +
+                        '<button type="button" class="chip-mini-btn" data-action="parsed-dec" data-idx="' + idx + '" aria-label="Decrease">−</button>' +
+                        '<span class="tabular" style="font-weight:700;min-width:18px;text-align:center;">' + it.quantity + 'x</span>' +
+                        '<button type="button" class="chip-mini-btn" data-action="parsed-inc" data-idx="' + idx + '" aria-label="Increase">+</button>' +
+                      '</div>' +
+                      '<span class="drink-label">' + escapeHtml(it.drinkName) + '</span>' +
+                      '<button type="button" class="chip-mini-btn" data-action="parsed-rm" data-idx="' + idx + '" aria-label="Remove">' + svgIcon('x', 13) + '</button>' +
+                      strengthFields(it, idx) +
+                    '</div>';
+                }).join('') +
+              '</div>' +
+              '<button type="button" class="btn btn-primary btn-full" data-action="commit-parsed">' +
+                svgIcon('check', 16) + '<span>Log ' + totalParsedQty + ' ' + (totalParsedQty === 1 ? 'Drink' : 'Drinks') + '</span>' +
+              '</button>' +
+            '</div>';
+        }
+
+        return parsedHtml;
+      }
+
       function renderLogTab() {
         var userLogs = getUserLogs();
         var common = computeMostCommonDrinks(userLogs);
@@ -4243,7 +4522,7 @@
 
         var sessionLogs = userLogs.filter(function (l) { return getLogSessionKey(l) === todayKey; });
         var sessionDrinks = sessionLogs.reduce(function (a, l) { return a + (Number(l.quantity) || 1); }, 0);
-        var sessionStd = round1(sessionLogs.reduce(function (a, l) { return a + (Number(l.standardDrinks) || 0); }, 0));
+        var sessionStd = precise(sessionLogs.reduce(function (a, l) { return a + (Number(l.standardDrinks) || 0); }, 0));
         var lastSessionLog = sessionLogs[0] || null;
 
         var grouped = [], groupMap = {};
@@ -4256,34 +4535,6 @@
           groupMap[sk].items.push(l);
           groupMap[sk].total += Number(l.quantity) || 1;
         });
-
-        var parsedHtml = '';
-        if (ui.parsedItems.length > 0) {
-          var totalParsedQty = ui.parsedItems.reduce(function (a, b) { return a + b.quantity; }, 0);
-          parsedHtml = '' +
-            '<div class="parsed-tray">' +
-              '<div class="parsed-chips">' +
-                ui.parsedItems.map(function (it, idx) {
-                  var stdTot = round1(it.quantity * it.standardDrinkUnit);
-                  return '' +
-                    '<div class="parsed-chip">' +
-                      '<span class="cat-dot cat-' + it.category + '"></span>' +
-                      '<div class="parsed-chip-qty">' +
-                        '<button type="button" class="chip-mini-btn" data-action="parsed-dec" data-idx="' + idx + '" aria-label="Decrease">−</button>' +
-                        '<span class="tabular" style="font-weight:700;min-width:18px;text-align:center;">' + it.quantity + 'x</span>' +
-                        '<button type="button" class="chip-mini-btn" data-action="parsed-inc" data-idx="' + idx + '" aria-label="Increase">+</button>' +
-                      '</div>' +
-                      '<span style="font-weight:600;">' + escapeHtml(it.drinkName) + '</span>' +
-                      '<span class="parsed-chip-meta">· ' + stdTot + ' std</span>' +
-                      '<button type="button" class="chip-mini-btn" data-action="parsed-rm" data-idx="' + idx + '" aria-label="Remove">' + svgIcon('x', 13) + '</button>' +
-                    '</div>';
-                }).join('') +
-              '</div>' +
-              '<button type="button" class="btn btn-primary btn-full" data-action="commit-parsed">' +
-                svgIcon('check', 16) + '<span>Log ' + totalParsedQty + ' ' + (totalParsedQty === 1 ? 'Drink' : 'Drinks') + '</span>' +
-              '</button>' +
-            '</div>';
-        }
 
         var sessionStripHtml = '';
         if (sessionDrinks > 0 && lastSessionLog) {
@@ -4325,10 +4576,12 @@
             /* Minimal Quick-Log Input */
             '<section class="section" style="margin-bottom:24px;">' +
               '<div class="log-hero-card">' +
+                '<label class="entry-title" for="nl-input">Log a drink</label>' +
                 '<div class="nl-wrap">' +
-                  '<input id="nl-input" class="input-box nl-input" type="text" placeholder="Try &quot;2 mich ultras and a shot of fireball&quot;" value="' + escapeHtml(ui.nlText) + '" autocomplete="off" />' +
-                  (ui.nlText ? '<button type="button" class="nl-clear" data-action="nl-clear" aria-label="Clear input">' + svgIcon('x', 16) + '</button>' : '') +
+                  '<input id="nl-input" class="input-box nl-input" type="text" placeholder="e.g. 2 ciders at 8%" value="' + escapeHtml(ui.nlText) + '" autocomplete="off" />' +
+                  '<button type="button" class="nl-clear" data-action="nl-clear" aria-label="Clear input" ' + (ui.nlText ? '' : 'hidden') + '>' + svgIcon('x', 16) + '</button>' +
                 '</div>' +
+                '<div class="entry-help">Try “16 oz 8% cider”, “NA beer” or “margarita 1.5 std”. Add another with “and”. Review each serving below.</div>' +
                 '<div class="date-micro-row">' +
                   '<div class="date-micro-group">' +
                     '<button type="button" class="date-micro-btn ' + (ui.dateMode === 'today' ? 'active' : '') + '" data-action="date-mode" data-mode="today">Today</button>' +
@@ -4337,7 +4590,7 @@
                   '</div>' +
                 '</div>' +
                 (ui.dateMode === 'custom' ? '<div style="margin-top:10px;"><input id="custom-dt-input" class="input-box tabular" type="datetime-local" value="' + escapeHtml(ui.customDateTime) + '" /></div>' : '') +
-                parsedHtml +
+                '<div id="drink-preview">' + renderDrinkPreview() + '</div>' +
               '</div>' +
             '</section>' +
 
@@ -4355,7 +4608,7 @@
                     '<button type="button" class="quick-tile-minimal' + (isTonight ? ' is-session' : '') + '" data-action="quick-tap" data-idx="' + i + '">' +
                       '<div class="quick-tile-minimal-left">' +
                         '<span class="cat-dot cat-' + c.category + '"></span>' +
-                        '<span class="quick-tile-minimal-name">' + escapeHtml(c.name) + '</span>' +
+                        '<span class="quick-tile-minimal-name">' + escapeHtml(c.name) + '<small style="display:block;color:var(--text-secondary)">' + c.standardDrinkUnit + ' std</small></span>' +
                       '</div>' +
                       '<span class="quick-tile-minimal-badge' + (isTonight ? ' is-session' : '') + '">' + badgeText + '</span>' +
                     '</button>';
@@ -4389,7 +4642,7 @@
                                   '<span class="cat-dot cat-' + item.category + '"></span>' +
                                   '<div class="log-row-title">' + (item.quantity > 1 ? '<span class="tabular" style="color:#F472B6;margin-right:5px;">' + item.quantity + 'x</span>' : '') + escapeHtml(item.drinkName) + (isNYELog(item) ? '<span class=\"nye-tag\">NYE \'26</span>' : '') + (isLateNightLog(item) ? '<span class="late-tag">Late</span>' : '') + '</div>' +
                                 '</div>' +
-                                '<span class="tabular" style="font-size:12px;color:var(--text-secondary);flex-shrink:0;">' + formatTime(item.timestamp) + '</span>' +
+                                '<span class="tabular" style="font-size:12px;color:var(--text-secondary);flex-shrink:0;">' + logStd(item) + ' std<br>' + formatTime(item.timestamp) + '</span>' +
                               '</button>';
                           }).join('') +
                         '</div>' +
@@ -4453,10 +4706,10 @@
           '</div>';
         } else {
           var memberSet = {};
-          group.memberIds.forEach(function (id) { memberSet[id] = true; });
+          group.memberIds.forEach(function (id) { memberSet[id] = visibleMember(group, id); });
           var members = state.users.filter(function (u) { return memberSet[u.id]; });
           var crewBacs = members.map(function (u) {
-            var uLogs = state.logs.filter(function (l) { return l.userId === u.id; });
+            var uLogs = state.logs.filter(function (l) { return l.groupId === group.id && l.userId === u.id; });
             return { user: u, bac: computeLiveBAC(u, uLogs) };
           }).sort(function (a, b) {
             return (b.bac.currentBac - a.bac.currentBac) || a.user.displayName.localeCompare(b.user.displayName);
@@ -4549,8 +4802,8 @@
 
         var gStats = computeGroupAnalytics(group, state.users, state.logs);
         var memberSet = {};
-        group.memberIds.forEach(function (id) { memberSet[id] = true; });
-        var feedLogs = state.logs.filter(function (l) { return l.groupId === group.id || memberSet[l.userId]; }).slice(0, 60);
+        group.memberIds.forEach(function (id) { memberSet[id] = visibleMember(group, id); });
+        var feedLogs = state.logs.filter(function (l) { return l.groupId === group.id && memberSet[l.userId]; }).slice(0, 60);
 
         var bodyHtml = '';
         if (ui.feedSub === 'activity') {
@@ -4973,6 +5226,8 @@
             '<div class="sheet-header"><h2 class="sheet-title">Edit Entry</h2><button type="button" class="icon-btn" data-action="close-sheet" aria-label="Close">' + svgIcon('x', 18) + '</button></div>' +
             '<div class="field-group"><label class="field-label" for="el-name">Drink Name</label><input id="el-name" class="input-box" type="text" value="' + escapeHtml(d.drinkName) + '" /></div>' +
             '<div class="field-group"><div class="field-label">Quantity</div><div class="stepper"><button type="button" class="stepper-btn" data-action="el-qty-dec">−</button><div class="stepper-val">' + d.quantity + '</div><button type="button" class="stepper-btn" data-action="el-qty-inc">+</button></div></div>' +
+            '<div class="field-group"><div class="field-label">Per serving</div>' +
+              strengthFields({ standardDrinkUnit: d.unitStd, volumeOzUnit: d.unitOz }, 'edit') + '</div>' +
             '<div class="field-group"><div class="field-label">Category</div><div class="pill-row">' + CATEGORIES.map(function (cat) { return '<button type="button" class="filter-pill ' + (d.category === cat ? 'active' : '') + '" data-action="sheet-cat" data-cat="' + cat + '">' + cat + '</button>'; }).join('') + '</div></div>' +
             '<div class="field-group"><label class="field-label" for="el-dt">Date &amp; Time</label><input id="el-dt" class="input-box tabular" type="datetime-local" value="' + escapeHtml(d.dtLocal) + '" /></div>' +
             '<div class="field-group"><label class="field-label" for="el-note">Optional Note</label><input id="el-note" class="input-box" type="text" maxlength="100" placeholder="Add a short note..." value="' + escapeHtml(d.note || '') + '" /></div>' +
@@ -4980,7 +5235,7 @@
         } else if (type === 'dayDetail') {
           var dayLogs = getUserLogs().filter(function (l) { return getLogSessionKey(l) === d.key; });
           var dayDrinks = dayLogs.reduce(function (a, l) { return a + (Number(l.quantity) || 1); }, 0);
-          var dayStd = round1(dayLogs.reduce(function (a, l) { return a + (Number(l.standardDrinks) || 0); }, 0));
+          var dayStd = precise(dayLogs.reduce(function (a, l) { return a + (Number(l.standardDrinks) || 0); }, 0));
           content = '' +
             '<div class="sheet-header"><div><h2 class="sheet-title">' + formatShortDate(d.key) + '</h2><div class="tabular" style="font-size:12px;color:var(--text-secondary);">' + dayDrinks + ' drinks · ' + dayStd + ' std units</div></div><button type="button" class="icon-btn" data-action="close-sheet" aria-label="Close">' + svgIcon('x', 18) + '</button></div>' +
             (dayLogs.length === 0
@@ -4989,6 +5244,7 @@
         } else if (type === 'groupAction') {
           content = '' +
             '<div class="sheet-header"><h2 class="sheet-title">Group Management</h2><button type="button" class="icon-btn" data-action="close-sheet" aria-label="Close">' + svgIcon('x', 18) + '</button></div>' +
+            groupControls(getActiveGroup()) +
             '<div class="field-group"><label class="field-label" for="ga-new-name">Create a New Group</label><div style="display:flex;gap:8px;"><input id="ga-new-name" class="input-box" type="text" placeholder="e.g. Summer House" /><button type="button" class="btn btn-primary" data-action="ga-create">Create</button></div></div>' +
             '<div class="divider"></div>' +
             '<div class="field-group"><label class="field-label" for="ga-join-code">Join with 6-Character Code</label><div style="display:flex;gap:8px;"><input id="ga-join-code" class="input-box tabular" type="text" maxlength="6" placeholder="JAN27X" style="text-transform:uppercase;letter-spacing:0.1em;font-weight:700;" /><button type="button" class="btn btn-secondary" data-action="ga-join">Join</button></div></div>' +
@@ -5065,7 +5321,8 @@
             '<button type="button" class="btn btn-secondary btn-full" data-action="save-profile">Save Profile</button>' +
             '<div class="divider"></div>' +
             '<div class="eyebrow" style="margin-bottom:10px;">Group &amp; Feedback</div>' +
-            '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;"><div><div style="font-weight:600;font-size:14px;">' + escapeHtml(group ? group.name : 'Solo Mode') + '</div><div class="tabular" style="font-size:12px;color:var(--text-secondary);">' + (group ? 'Invite Code: ' + group.inviteCode : 'Not in a group yet') + '</div></div><div style="display:flex;gap:6px;">' + (group ? '<button type="button" class="btn btn-secondary" style="min-height:38px;padding:0 12px;" data-action="copy-invite">' + svgIcon('copy', 15) + '</button>' : '') + '<button type="button" class="btn btn-secondary" style="min-height:38px;padding:0 12px;" data-action="open-group-action">Manage</button></div></div>' +
+            alertSettings() +
+            '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;"><div><div style="font-weight:600;font-size:14px;">' + escapeHtml(group ? group.name : 'Solo Mode') + '</div><div class="tabular" style="font-size:12px;color:var(--text-secondary);">' + (group ? 'Invite Code: ' + escapeHtml(group.inviteCode) : 'Not in a group yet') + '</div></div><div style="display:flex;gap:6px;">' + (group ? '<button type="button" class="btn btn-secondary" style="min-height:38px;padding:0 12px;" data-action="copy-invite">' + svgIcon('copy', 15) + '</button>' : '') + '<button type="button" class="btn btn-secondary" style="min-height:38px;padding:0 12px;" data-action="open-group-action">Manage</button></div></div>' +
             '<div class="card-compact" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;"><span class="live-dot" style="background:' + (state.isDemo ? '#F472B6' : (CloudSync.ready ? 'var(--positive)' : '#94A3B8')) + ';"></span><span>Cloud Sync</span></span><span class="tabular" style="font-size:12px;color:var(--text-secondary);">' + (state.isDemo ? 'Paused (Demo Mode)' : escapeHtml(CloudSync.status)) + '</span></div>' + '<div class="card-compact" style="margin-bottom:10px;">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
                 '<span style="font-size:13px;font-weight:600;">Night Rollover Cutoff</span>' +
@@ -5116,6 +5373,12 @@
         });
       }
 
+      function refreshFromCloud() {
+        // Keep a form and its keyboard mounted while someone else logs a drink.
+        if (document.activeElement && document.activeElement.matches('input, textarea, select')) return;
+        render();
+      }
+
       function render() {
         if (memberDialog.open) renderMember(memberDialog.dataset.member, memberDialog.dataset.period);
         var root = document.getElementById('app');
@@ -5142,6 +5405,7 @@
             if (selStart !== null && restored.setSelectionRange) { try { restored.setSelectionRange(selStart, selStart); } catch (e) {} }
           }
         }
+        document.querySelectorAll('.strength').forEach(function (box) { updateStrength(box); });
         if (ui.wrappedDeck) runCountUpAnimations();
       }
 
@@ -5169,15 +5433,22 @@
           state.groups.push(grp); user.groupIds.push(grp.id); activeGroupId = grp.id;
         } else if (mode === 'join') {
           var code = (ui.obInviteCode || '').trim().toUpperCase();
-          if (code.length < 4) { showToast('Enter a valid 6-character invite code'); return; }
-          var existing = state.groups.find(function (g) { return g.inviteCode === code; });
-          if (existing) {
-            if (existing.memberIds.indexOf(userId) === -1) existing.memberIds.push(userId);
-            user.groupIds.push(existing.id); activeGroupId = existing.id;
-          } else {
-            var jg = { id: uid('grp'), name: 'Crew ' + code, inviteCode: code, createdBy: userId, memberIds: [userId], createdAt: new Date().toISOString() };
-            state.groups.push(jg); user.groupIds.push(jg.id); activeGroupId = jg.id;
-          }
+          if (!/^[A-Z0-9]{6}$/.test(code)) { showToast('Enter a valid 6-character invite code'); return; }
+          if (ui.joining) return;
+          ui.joining = true;
+          CloudSync.joinGroupByCode(code, user, function (cloudG) {
+            ui.joining = false;
+            if (state.currentUserId) return;
+            if (!cloudG) { showToast('Could not join. Check your code and connection.'); return; }
+            state.groups.push(cloudG);
+            user.groupIds.push(cloudG.id);
+            state.users.push(user);
+            state.currentUserId = userId;
+            state.activeGroupId = cloudG.id;
+            state.isDemo = false;
+            saveState(); CloudSync.bindActiveGroup(); render(); showToast('Joined ' + cloudG.name);
+          });
+          return;
         }
 
         state.users.push(user);
@@ -5188,19 +5459,6 @@
         if (mode === 'create') {
           var createdG = getActiveGroup();
           if (createdG) CloudSync.createGroup(createdG, user);
-        } else if (mode === 'join') {
-          var jCode = (ui.obInviteCode || '').trim().toUpperCase();
-          CloudSync.joinGroupByCode(jCode, user, function (cloudG) {
-            if (cloudG) {
-              var idx = state.groups.findIndex(function (g) { return g.inviteCode === jCode; });
-              if (idx !== -1) state.groups[idx] = cloudG;
-              else state.groups.push(cloudG);
-              state.activeGroupId = cloudG.id;
-              saveState();
-            }
-            CloudSync.bindActiveGroup();
-            render();
-          });
         }
         playClink(740);
         spawnBurst(window.innerWidth / 2, window.innerHeight * 0.45, 22);
@@ -5210,6 +5468,12 @@
 
       document.addEventListener('input', function (e) {
         var t = e.target;
+        if (t.dataset.strength) { updateStrength(t.closest('.strength'), t.dataset.strength); return; }
+        if (ui.sheet && ui.sheet.type === 'editLog') {
+          var field = { 'el-name': 'drinkName', 'el-note': 'note', 'el-dt': 'dtLocal' }[t.id];
+          if (field) ui.sheet.data[field] = t.value;
+        }
+        if (t.id === 'crew-name' && ui.sheet) ui.sheet.data.name = t.value;
         if (!t) return;
         if (t.id === 'ob-name-input') {
           ui.obName = t.value;
@@ -5220,7 +5484,14 @@
         else if (t.id === 'ob-ht-ft') ui.obHeightFt = t.value;
         else if (t.id === 'ob-ht-in') ui.obHeightIn = t.value;
         else if (t.id === 'ob-wt-lbs') ui.obWeightLbs = t.value;
-        else if (t.id === 'nl-input') { ui.nlText = t.value; ui.parsedItems = parseNaturalDrinkInput(ui.nlText); render(); }
+        else if (t.id === 'nl-input') {
+          ui.nlText = t.value;
+          ui.parsedItems = parseNaturalDrinkInput(ui.nlText);
+          document.querySelector('.nl-clear').hidden = !ui.nlText;
+          var preview = document.getElementById('drink-preview');
+          preview.innerHTML = renderDrinkPreview();
+          preview.querySelectorAll('.strength').forEach(function (box) { updateStrength(box); });
+        }
         else if (t.id === 'custom-dt-input') ui.customDateTime = t.value;
       });
 
@@ -5230,9 +5501,9 @@
           e.target.click();
           return;
         }
-        if (e.target && e.target.id === 'nl-input' && e.key === 'Enter') {
+        if (e.target && e.target.id === 'nl-input' && !e.isComposing && e.key === 'Enter') {
           e.preventDefault();
-          if (ui.parsedItems.length > 0) { commitLogs(ui.parsedItems); ui.nlText = ''; ui.parsedItems = []; render(); }
+          if (ui.parsedItems.length > 0 && validStrengths()) { commitLogs(ui.parsedItems); ui.nlText = ''; ui.parsedItems = []; render(); }
         }
         if (ui.wrappedDeck) {
           var maxS = ui.wrappedDeck.mode === 'me' ? 6 : 4;
@@ -5270,7 +5541,7 @@
             try {
               var imported = JSON.parse(reader.result);
               if (!imported || !Array.isArray(imported.users) || !Array.isArray(imported.logs)) { showToast('Invalid Pour backup file'); return; }
-              state = imported; saveState(); ui.sheet = null; render(); showToast('Backup imported (' + state.logs.length + ' logs)');
+              CloudSync.detachListeners(); state = imported; saveState(); CloudSync.bindActiveGroup(); ui.sheet = null; render(); showToast('Backup imported (' + state.logs.length + ' logs)');
             } catch (err) { showToast('Could not read JSON file'); }
           };
           reader.readAsText(file);
@@ -5299,7 +5570,28 @@
         var action = el.getAttribute('data-action');
         if (action === 'backdrop-close') { if (e.target === el) { ui.sheet = null; render(); } return; }
 
+        if (['commit-parsed', 'save-edit-log', 'parsed-inc', 'parsed-dec', 'el-qty-inc', 'el-qty-dec', 'sheet-cat'].includes(action) && !validStrengths()) return;
         switch (action) {
+          case 'zero-strength': {
+            var box = el.closest('.strength');
+            box.querySelector('[data-strength=std]').value = '0';
+            updateStrength(box, 'std');
+            break;
+          }
+          case 'crew-alerts':
+            state.crewAlerts = !state.crewAlerts;
+            if (!state.crewAlerts) state.deviceAlerts = false;
+            saveState(); render(); break;
+          case 'device-alerts': toggleDeviceAlerts(); break;
+          case 'rename-crew': editCrew(null); break;
+          case 'remove-member': editCrew(el.dataset.id); break;
+          case 'hide-member': {
+            var crew = getActiveGroup(), mid = el.dataset.id;
+            if (!crew || mid === state.currentUserId) break;
+            crew.hiddenIds = visibleMember(crew, mid) ? (crew.hiddenIds || []).concat(mid) :
+              (crew.hiddenIds || []).filter(function (id) { return id !== mid; });
+            saveState(); render(); break;
+          }
           case 'ob-color': ui.obColor = el.getAttribute('data-color'); render(); break;
           case 'ob-sex': ui.obSex = el.getAttribute('data-sex'); render(); break;
           case 'trigger-ob-photo': { var opf = document.getElementById('ob-photo-file'); if (opf) opf.click(); break; }
@@ -5369,8 +5661,8 @@
                 type: 'editLog',
                 data: {
                   id: logObj.id, drinkName: logObj.drinkName, category: logObj.category, quantity: logObj.quantity,
-                  unitStd: round1((Number(logObj.standardDrinks) || 1) / Math.max(1, Number(logObj.quantity) || 1)),
-                  unitOz: round1((Number(logObj.volumeOz) || 12) / Math.max(1, Number(logObj.quantity) || 1)),
+                  unitStd: perDrink(logObj),
+                  unitOz: precise((Number(logObj.volumeOz) || 12) / Math.max(1, Number(logObj.quantity) || 1)),
                   dtLocal: toLocalDateTimeInputValue(new Date(logObj.timestamp)), note: logObj.note || ''
                 }
               };
@@ -5414,8 +5706,8 @@
               if (isNaN(parsedDt.getTime())) parsedDt = new Date(targetL.timestamp);
               targetL.drinkName = (document.getElementById('el-name').value || '').trim() || targetL.drinkName;
               targetL.category = ed.category; targetL.quantity = ed.quantity;
-              targetL.standardDrinks = round1(ed.quantity * ed.unitStd);
-              targetL.volumeOz = round1(ed.quantity * ed.unitOz);
+              targetL.standardDrinks = precise(ed.quantity * ed.unitStd);
+              targetL.volumeOz = precise(ed.quantity * ed.unitOz);
               targetL.timestamp = parsedDt.toISOString(); targetL.loggedDateKey = toSessionDateKey(parsedDt);
               targetL.note = (document.getElementById('el-note').value || '').trim();
               state.logs.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
@@ -5504,8 +5796,8 @@
           case 'repeat-last': {
             var rl = state.logs.find(function (l) { return l.id === el.getAttribute('data-id'); });
             if (rl) {
-              var uStd = round1((Number(rl.standardDrinks) || 1) / Math.max(1, Number(rl.quantity) || 1));
-              var uOz = round1((Number(rl.volumeOz) || 12) / Math.max(1, Number(rl.quantity) || 1));
+              var uStd = perDrink(rl);
+              var uOz = precise((Number(rl.volumeOz) || 12) / Math.max(1, Number(rl.quantity) || 1));
               commitLogs([{ drinkName: rl.drinkName, category: rl.category, quantity: 1, standardDrinkUnit: uStd, volumeOzUnit: uOz }], { x: e.clientX, y: e.clientY });
             }
             break;
@@ -5541,19 +5833,15 @@
           }
           case 'ga-join': {
             var jc = (document.getElementById('ga-join-code').value || '').trim().toUpperCase();
-            if (jc.length < 4) { showToast('Enter a valid invite code'); return; }
+            if (!/^[A-Z0-9]{6}$/.test(jc)) { showToast('Enter a valid invite code'); return; }
             var meJoin = getCurrentUser();
             CloudSync.joinGroupByCode(jc, meJoin, function (cloudG) {
-              var foundG = cloudG || state.groups.find(function (g) { return g.inviteCode === jc; });
-              if (!foundG) {
-                foundG = { id: uid('grp'), name: 'Crew ' + jc, inviteCode: jc, createdBy: state.currentUserId, memberIds: [state.currentUserId], createdAt: new Date().toISOString() };
-                state.groups.push(foundG);
-              } else {
-                var idxG = state.groups.findIndex(function (g) { return g.inviteCode === jc; });
-                if (idxG === -1) state.groups.push(foundG);
-                else state.groups[idxG] = foundG;
-                if (foundG.memberIds.indexOf(state.currentUserId) === -1) foundG.memberIds.push(state.currentUserId);
-              }
+              if (!cloudG) { showNotice('Could not join. Check your code and connection.'); return; }
+              var foundG = cloudG;
+              var idxG = state.groups.findIndex(function (g) { return g.inviteCode === jc; });
+              if (idxG === -1) state.groups.push(foundG);
+              else state.groups[idxG] = foundG;
+              if (!meJoin.groupIds.includes(foundG.id)) meJoin.groupIds.push(foundG.id);
               state.activeGroupId = foundG.id;
               state.isDemo = false;
               saveState();
@@ -5591,7 +5879,7 @@
             } else {
               state = { currentUserId: null, activeGroupId: null, users: [], groups: [], logs: [], isDemo: false, soundEnabled: true };
             }
-            saveState(); if (getActiveGroup() && getCurrentUser()) CloudSync.createGroup(getActiveGroup(), getCurrentUser()); ui.sheet = null; ui.tab = 'log'; render(); showToast('Cleared all logs — ready for Jan 1, 2027'); break;
+            CloudSync.detachListeners(); saveState(); if (getActiveGroup() && getCurrentUser()) CloudSync.createGroup(getActiveGroup(), getCurrentUser()); ui.sheet = null; ui.tab = 'log'; render(); showToast('Cleared all logs — ready for Jan 1, 2027'); break;
           }
         }
       });
@@ -5608,7 +5896,7 @@
         if (subEl) subEl.textContent = info.sub;
       }, 1000);
       setInterval(function () {
-        if (ui.tab === 'live' && !ui.sheet && !ui.wrappedDeck) render();
+        if (ui.tab === 'live' && !ui.sheet && !ui.wrappedDeck) refreshFromCloud();
       }, 30000);
     })();
   </script>
