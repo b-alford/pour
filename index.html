@@ -2044,6 +2044,7 @@
       border-bottom: none;
     }
     .swipe-row.is-removing {
+      pointer-events: none;
       max-height: 0;
       opacity: 0;
       border-bottom-color: transparent;
@@ -5355,7 +5356,7 @@
                           g.items.map(function (item) {
                             return '' +
                               '<div class="swipe-row" data-log-id="' + escapeHtml(item.id) + '">' +
-                                '<div class="swipe-actions" aria-hidden="true">' +
+                                '<div class="swipe-actions">' +
                                   '<button type="button" class="swipe-delete-btn" data-action="swipe-delete-log" data-id="' + escapeHtml(item.id) + '" tabindex="-1" aria-label="Delete ' + escapeHtml(item.drinkName) + '">Delete</button>' +
                                 '</div>' +
                                 '<button type="button" class="log-row-simple swipe-content" data-action="open-edit-log" data-id="' + escapeHtml(item.id) + '">' +
@@ -6299,19 +6300,28 @@
       var suppressEditClickUntil = 0;
       var ptrGesture = null;
 
+      function setSwipeOpen(row, open) {
+        row.classList.remove('is-armed', 'is-swiping', 'is-dragging');
+        row.classList.toggle('is-open', open);
+        row.querySelector('.swipe-content').style.transform = '';
+        row.querySelector('.swipe-delete-btn').tabIndex = open ? 0 : -1;
+      }
+
       function closeOpenSwipeRows(exceptRow) {
-        document.querySelectorAll('.swipe-row.is-open, .swipe-row.is-swiping').forEach(function (r) {
-          if (r === exceptRow) return;
-          r.classList.remove('is-open', 'is-armed', 'is-swiping');
-          var c = r.querySelector('.swipe-content');
-          if (c) c.style.transform = '';
-          var b = r.querySelector('.swipe-delete-btn');
-          if (b) b.tabIndex = -1;
+        document.querySelectorAll('.swipe-row.is-open, .swipe-row.is-swiping').forEach(function (row) {
+          if (row !== exceptRow) setSwipeOpen(row, false);
         });
+      }
+
+      function cancelSwipe() {
+        if (!swipeGesture) return;
+        setSwipeOpen(swipeGesture.row, swipeGesture.wasOpen);
+        swipeGesture = null;
       }
 
       function animateRemoveSwipeRow(row, logId) {
         if (!row) { deleteLogWithUndo(logId); return; }
+        if (row.classList.contains('is-removing')) return;
         row.classList.remove('is-dragging', 'is-open');
         var c = row.querySelector('.swipe-content');
         if (c) {
@@ -6332,10 +6342,14 @@
         }
         if (ui.sheet || memberDialog.open) return;
 
+        if (e.touches.length !== 1) { cancelSwipe(); return; }
+
         // 1. Swipe-to-delete on Recent log rows
         var row = e.target && e.target.closest ? e.target.closest('.swipe-row') : null;
-        if (row && !e.target.closest('.swipe-delete-btn')) {
-          closeOpenSwipeRows(row);
+        closeOpenSwipeRows(row);
+        // The exposed Delete button must stay under the finger until the browser dispatches click.
+        if (row && e.target.closest('.swipe-delete-btn')) return;
+        if (row) {
           var content = row.querySelector('.swipe-content');
           var wasOpen = row.classList.contains('is-open');
           swipeGesture = {
@@ -6351,8 +6365,6 @@
             armedHaptic: false
           };
           return;
-        } else {
-          closeOpenSwipeRows(null);
         }
 
         // 2. Pull-to-refresh on Feed and Live when scrolled to top
@@ -6388,7 +6400,7 @@
             }
           }
           if (swipeGesture.axis === 'h') {
-            e.preventDefault();
+            if (e.cancelable) e.preventDefault();
             var raw = swipeGesture.baseTx + dx;
             var tx = raw > 0 ? 0 : (raw < -84 ? -84 + (raw + 84) * 0.55 : raw);
             if (tx < -156) tx = -156;
@@ -6397,7 +6409,7 @@
               swipeGesture.content.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, 0, 0)';
             }
             swipeGesture.row.classList.toggle('is-swiping', tx < -4);
-            var isArmed = tx <= -122;
+            var isArmed = raw <= -120;
             swipeGesture.row.classList.toggle('is-armed', isArmed);
             if (isArmed && !swipeGesture.armedHaptic) {
               swipeGesture.armedHaptic = true;
@@ -6462,28 +6474,15 @@
           var sg = swipeGesture;
           swipeGesture = null;
           sg.row.classList.remove('is-dragging');
-          if (sg.axis === 'h') {
+          if (sg.axis === 'h' || sg.wasOpen) {
+            // Consume the compatibility click so a swipe or close tap cannot open Edit.
+            if (e.cancelable) e.preventDefault();
             suppressEditClickUntil = Date.now() + 340;
-            if (sg.tx <= -122) {
+            if (sg.axis === 'h' && sg.row.classList.contains('is-armed')) {
               animateRemoveSwipeRow(sg.row, sg.logId);
-            } else if (sg.tx <= -44) {
-              sg.row.classList.add('is-open');
-              sg.row.classList.remove('is-armed', 'is-swiping');
-              if (sg.content) sg.content.style.transform = '';
-              var db = sg.row.querySelector('.swipe-delete-btn');
-              if (db) db.tabIndex = 0;
             } else {
-              sg.row.classList.remove('is-open', 'is-armed', 'is-swiping');
-              if (sg.content) sg.content.style.transform = '';
-              var db2 = sg.row.querySelector('.swipe-delete-btn');
-              if (db2) db2.tabIndex = -1;
+              setSwipeOpen(sg.row, sg.axis === 'h' && sg.tx <= -44);
             }
-          } else if (sg.wasOpen) {
-            suppressEditClickUntil = Date.now() + 260;
-            sg.row.classList.remove('is-open', 'is-armed', 'is-swiping');
-            if (sg.content) sg.content.style.transform = '';
-            var db3 = sg.row.querySelector('.swipe-delete-btn');
-            if (db3) db3.tabIndex = -1;
           }
         }
 
@@ -6524,8 +6523,15 @@
         }
       }
 
-      document.addEventListener('touchend', finishTouchGestures, { passive: true });
-      document.addEventListener('touchcancel', finishTouchGestures, { passive: true });
+      document.addEventListener('touchend', finishTouchGestures, { passive: false });
+      document.addEventListener('touchcancel', function () {
+        cancelSwipe();
+        ui.touchStartX = null;
+        if (ptrGesture) {
+          ptrGesture.active = false;
+          finishTouchGestures();
+        }
+      }, { passive: true });
 
       document.addEventListener('click', function (e) {
         var el = e.target.closest('[data-action]');
@@ -6669,7 +6675,7 @@
           case 'toggle-recent-all': ui.showAllRecent = !ui.showAllRecent; render(); break;
           case 'undo-log': undoLastLogs(); break;
           case 'open-edit-log': {
-            if (Date.now() < suppressEditClickUntil) break;
+            if (el.closest('.swipe-row.is-removing') || Date.now() < suppressEditClickUntil) break;
             var logObj = state.logs.find(function (l) { return l.id === el.getAttribute('data-id'); });
             if (logObj) {
               ui.sheet = {
