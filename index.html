@@ -2063,17 +2063,12 @@
       transition: opacity 0.12s ease, background 0.16s ease;
     }
     .swipe-row.is-swiping .swipe-actions,
-    .swipe-row.is-open .swipe-actions,
-    .swipe-row.is-armed .swipe-actions {
+    .swipe-row.is-open .swipe-actions {
       opacity: 1;
       visibility: visible;
     }
-    .swipe-row.is-open .swipe-actions,
-    .swipe-row.is-armed .swipe-actions {
+    .swipe-row.is-open .swipe-actions {
       pointer-events: auto;
-    }
-    .swipe-row.is-armed .swipe-actions {
-      background: linear-gradient(90deg, #E11D48 0%, #F43F5E 100%);
     }
     .swipe-delete-btn {
       width: 84px;
@@ -6301,7 +6296,7 @@
       var ptrGesture = null;
 
       function setSwipeOpen(row, open) {
-        row.classList.remove('is-armed', 'is-swiping', 'is-dragging');
+        row.classList.remove('is-swiping', 'is-dragging');
         row.classList.toggle('is-open', open);
         row.querySelector('.swipe-content').style.transform = '';
         row.querySelector('.swipe-delete-btn').tabIndex = open ? 0 : -1;
@@ -6361,8 +6356,7 @@
             baseTx: wasOpen ? -84 : 0,
             tx: wasOpen ? -84 : 0,
             wasOpen: wasOpen,
-            axis: null,
-            armedHaptic: false
+            axis: null
           };
           return;
         }
@@ -6402,21 +6396,12 @@
           if (swipeGesture.axis === 'h') {
             if (e.cancelable) e.preventDefault();
             var raw = swipeGesture.baseTx + dx;
-            var tx = raw > 0 ? 0 : (raw < -84 ? -84 + (raw + 84) * 0.55 : raw);
-            if (tx < -156) tx = -156;
+            var tx = Math.max(-84, Math.min(0, raw));
             swipeGesture.tx = tx;
             if (swipeGesture.content) {
               swipeGesture.content.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, 0, 0)';
             }
             swipeGesture.row.classList.toggle('is-swiping', tx < -4);
-            var isArmed = raw <= -120;
-            swipeGesture.row.classList.toggle('is-armed', isArmed);
-            if (isArmed && !swipeGesture.armedHaptic) {
-              swipeGesture.armedHaptic = true;
-              try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) {}
-            } else if (!isArmed) {
-              swipeGesture.armedHaptic = false;
-            }
           }
           return;
         }
@@ -6478,11 +6463,8 @@
             // Consume the compatibility click so a swipe or close tap cannot open Edit.
             if (e.cancelable) e.preventDefault();
             suppressEditClickUntil = Date.now() + 340;
-            if (sg.axis === 'h' && sg.row.classList.contains('is-armed')) {
-              animateRemoveSwipeRow(sg.row, sg.logId);
-            } else {
-              setSwipeOpen(sg.row, sg.axis === 'h' && sg.tx <= -44);
-            }
+            // Swipes only reveal or dismiss the button. Deletion requires a separate tap.
+            setSwipeOpen(sg.row, sg.axis === 'h' && sg.tx <= -44);
           }
         }
 
@@ -6661,7 +6643,7 @@
             break;
           case 'swipe-delete-log': {
             var sRow = el.closest('.swipe-row');
-            animateRemoveSwipeRow(sRow, el.getAttribute('data-id'));
+            if (sRow && sRow.classList.contains('is-open')) animateRemoveSwipeRow(sRow, el.getAttribute('data-id'));
             break;
           }
           case 'commit-parsed':
