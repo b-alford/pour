@@ -14,7 +14,7 @@
   <link id="pwa-icon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233B82F6'/%3E%3Cstop offset='38%25' stop-color='%238B5CF6'/%3E%3Cstop offset='74%25' stop-color='%23EC4899'/%3E%3Cstop offset='100%25' stop-color='%23F43F5E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%2305040A'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='%23110E1F' stroke='%234C3575' stroke-width='2'/%3E%3Cpath d='M64 82h52l-5 42a10 10 0 0 1-10 8H79a10 10 0 0 1-10-8l-5-42z' fill='url(%23g)'/%3E%3Cpath d='M58 46h64l-8 78a14 14 0 0 1-14 12H80a14 14 0 0 1-14-12L58 46z' fill='none' stroke='%23F8F6FF' stroke-width='6.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233B82F6'/%3E%3Cstop offset='38%25' stop-color='%238B5CF6'/%3E%3Cstop offset='74%25' stop-color='%23EC4899'/%3E%3Cstop offset='100%25' stop-color='%23F43F5E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%2305040A'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='%23110E1F' stroke='%234C3575' stroke-width='2'/%3E%3Cpath d='M64 82h52l-5 42a10 10 0 0 1-10 8H79a10 10 0 0 1-10-8l-5-42z' fill='url(%23g)'/%3E%3Cpath d='M58 46h64l-8 78a14 14 0 0 1-14 12H80a14 14 0 0 1-14-12L58 46z' fill='none' stroke='%23F8F6FF' stroke-width='6.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link id="pwa-manifest-link" rel="manifest" href="" />
-  <style>
+  <style id="pour-ui">
     :root {
       --bg-canvas: #05040A;
       --bg-surface: rgba(16, 13, 28, 0.82);
@@ -2649,6 +2649,22 @@
     .roster-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .roster-row small { display: block; color: var(--text-secondary); }
     #crew-notice { position: fixed; top: calc(10px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 110; width: min(92%,440px); background: #211835; border: 1px solid #675086; border-radius: 16px; color: white; padding: 14px; box-shadow: 0 8px 30px #0006; pointer-events: none; overflow-wrap: anywhere; }
+    #update-banner:not([hidden]) {
+      position: sticky;
+      top: 0;
+      z-index: 65;
+      width: min(480px, 100%);
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: calc(8px + var(--safe-top)) 12px 8px 16px;
+      background: #201932;
+      border-bottom: 1px solid #554575;
+    }
+    #update-banner strong { flex: 1; font-size: 14px; line-height: 1.25; }
+    #update-banner .btn, #check-updates { padding: 8px 12px; min-height: 42px; font-size: 13px; }
+    #update-banner:not([hidden]) + #app .top-header { position: static; padding-top: 12px; }
   </style>
 </head>
 <body>
@@ -2659,6 +2675,11 @@
   </div>
   <div class="grain-overlay" aria-hidden="true"></div>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <aside id="update-banner" aria-label="App update" hidden>
+    <strong role="status">Update available</strong>
+    <button type="button" class="btn btn-ghost" id="later-update">Later</button>
+    <button type="button" class="btn btn-primary" id="apply-update">Update</button>
+  </aside>
   <div id="app"></div>
   <div id="crew-notice" role="status" hidden></div>
   <dialog id="member-profile" aria-labelledby="member-name"></dialog>
@@ -2712,11 +2733,13 @@
     <div class="splash-pill" id="splash-pill-label">FY 2027 · POUR</div>
     <div class="splash-progress-track"><div class="splash-progress-bar"></div></div>
   </div>
-  <script>
+  <script id="pour-intro">
     (function () {
+      document.currentScript.initialSplash = document.getElementById('pour-splash').outerHTML;
       var splash = document.getElementById('pour-splash');
       var appEl = document.getElementById('app');
       if (!splash) return;
+      if (new URLSearchParams(location.search).has('pour_build')) { splash.remove(); return; }
       var pillEl = document.getElementById('splash-pill-label');
       if (pillEl) {
         var nNow = new Date();
@@ -2774,7 +2797,7 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
-  <script>
+  <script id="pour-main">
     (function () {
       'use strict';
 
@@ -3343,6 +3366,7 @@
           } catch (e) { return null; }
         },
         save: function (obj) {
+          this.saveFailed = false;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); }
           catch (e) {
             // Friend photos can be downloaded again. Preserve identity, groups and logs first.
@@ -3351,7 +3375,7 @@
                 return u.id === obj.currentUserId ? u : Object.assign({}, u, { avatarPhoto: '' });
               }) });
               localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
-            } catch (err) { showNotice('Browser storage full. Export a backup in Settings before leaving.'); }
+            } catch (err) { this.saveFailed = true; showNotice('Browser storage full. Export a backup in Settings before leaving.'); }
           }
         }
       };
@@ -3380,7 +3404,7 @@
               self.ready = true;
               self.status = 'Connected · pour-2027';
               self.bindActiveGroup();
-              render();
+              refreshFromCloud();
             }).catch(function () {
               self.ready = false;
               self.status = 'Local Mode (Auth offline)';
@@ -4643,6 +4667,7 @@
           ui.toast = null;
           var toast = document.querySelector('#app .toast');
           if (toast) toast.remove();
+          paintUpdates();
         }, 5000);
         ui.toast = {
           message: message,
@@ -5948,6 +5973,9 @@
               '</div>' +
             '</div>' + '<button type="button" class="card-compact btn-full" data-action="toggle-sound" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:6px;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;">' + svgIcon('volume', 16) + '<span>Tap Sound Effects</span></span><span class="you-tag">' + (state.soundEnabled ? 'On' : 'Off') + '</span></button>' +
             '<div class="divider"></div>' +
+            '<div class="card-compact roster-row"><span>Pour <small class="tabular">Version ' + runningBuild + '</small><small id="update-status" role="status"></small></span>' +
+              '<button type="button" class="btn btn-secondary" id="check-updates" data-action="check-updates">Check now</button></div>' +
+            '<div class="divider"></div>' +
             '<div class="eyebrow" style="margin-bottom:10px;">Backup &amp; Portability</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-secondary" data-action="export-json">' + svgIcon('download', 15) + '<span>Export JSON</span></button><button type="button" class="btn btn-secondary" data-action="trigger-import">' + svgIcon('upload', 15) + '<span>Import JSON</span></button></div>' +
             '<input id="import-json-file" type="file" accept="application/json" class="hidden" />' +
@@ -5987,13 +6015,26 @@
         });
       }
 
+      var cloudRefreshPending = false;
       function refreshFromCloud() {
-        // Keep a form and its keyboard mounted while someone else logs a drink.
-        if (document.activeElement && document.activeElement.matches('input, textarea, select')) return;
+        cloudRefreshPending = true;
+        flushCloudRefresh();
+      }
+
+      function flushCloudRefresh() {
+        if (!cloudRefreshPending || document.hidden || ui.sheet || ui.wrappedDeck ||
+            document.querySelector('input:focus, textarea:focus, select:focus') ||
+            document.querySelector('.strength .invalid')) return;
         render();
       }
 
+      // Allow a tap that blurred the input to reach its original target before rendering.
+      document.addEventListener('focusout', function () {
+        if (cloudRefreshPending) setTimeout(flushCloudRefresh, 150);
+      });
+
       function render() {
+        cloudRefreshPending = false;
         if (memberDialog.open) renderMember(memberDialog.dataset.member, memberDialog.dataset.period);
         var root = document.getElementById('app');
         var activeElId = document.activeElement ? document.activeElement.id : null;
@@ -6025,6 +6066,7 @@
         }
         document.querySelectorAll('.strength').forEach(function (box) { updateStrength(box); });
         if (ui.wrappedDeck) runCountUpAnimations();
+        paintUpdates();
       }
 
       /* =====================================================================
@@ -6409,6 +6451,7 @@
 
         if (['commit-parsed', 'save-edit-log', 'parsed-inc', 'parsed-dec', 'el-qty-inc', 'el-qty-dec', 'sheet-cat'].includes(action) && !validStrengths()) return;
         switch (action) {
+          case 'check-updates': checkUpdates(true); break;
           case 'zero-strength': {
             var box = el.closest('.strength');
             box.querySelector('[data-strength=std]').value = '0';
@@ -6765,6 +6808,147 @@
           }
         }
       });
+
+      // Identify each published single-file build without requiring a release counter.
+      function buildId(root, splashMarkup) {
+        var hash = 2166136261;
+        var parts = [splashMarkup];
+        root.querySelectorAll('#pour-ui, #pour-intro, #pour-main, script[src*="firebase@"]').forEach(function (node) {
+          parts.push(node.getAttribute('src') || node.textContent);
+        });
+        parts.forEach(function (part) {
+          for (var i = 0; i < part.length; i++) hash = Math.imul(hash ^ part.charCodeAt(i), 16777619);
+        });
+        return (hash >>> 0).toString(16).padStart(8, '0');
+      }
+
+      var runningBuild = buildId(document, document.getElementById('pour-intro').initialSplash);
+      var checkedEtag = '', availableBuild = '', snoozedBuild = '', checking = false, applying = false;
+      var checkStatus = 'Checks automatically every minute';
+      var banner = document.getElementById('update-banner');
+      var draftKey = 'pour-update-draft';
+      var pageUrl = new URL(location.href);
+      if (pageUrl.searchParams.has('pour_build')) {
+        pageUrl.searchParams.delete('pour_build');
+        history.replaceState(history.state, '', pageUrl.href);
+      }
+
+      function paintUpdates() {
+        var status = document.getElementById('update-status');
+        if (status) status.textContent = checkStatus;
+        var check = document.getElementById('check-updates');
+        if (check) check.disabled = checking;
+        banner.hidden = !availableBuild || availableBuild === snoozedBuild || !!ui.sheet ||
+          !!ui.wrappedDeck || !getCurrentUser() || !!ui.toast;
+        document.getElementById('apply-update').textContent = applying ? 'Saving…' : 'Update';
+        banner.querySelectorAll('button').forEach(function (btn) { btn.disabled = applying; });
+      }
+
+      async function checkUpdates(manual) {
+        if (checking || applying || document.hidden || !/^https?:$/.test(location.protocol)) return;
+        checking = true;
+        checkStatus = 'Checking for updates…';
+        paintUpdates();
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 12000);
+        try {
+          // Revalidate with the host. A matching ETag avoids downloading the HTML again.
+          var response = await fetch(pageUrl.href, {
+            cache: 'no-cache', signal: controller.signal,
+            headers: checkedEtag ? { 'If-None-Match': checkedEtag } : {}
+          });
+          if (response.status !== 304) {
+            if (!response.ok || response.redirected) throw Error('Unavailable');
+            var html = await response.text();
+            var template = document.createElement('template');
+            template.innerHTML = html;
+            var root = template.content;
+            var splash = root.querySelector('#pour-splash');
+            if (!splash || !root.querySelector('#pour-ui') || !root.querySelector('#pour-main') ||
+                !root.querySelector('#pour-intro') || !html.trimEnd().endsWith('</html>')) throw Error('Incomplete build');
+            var latest = buildId(root, splash.outerHTML);
+            availableBuild = latest === runningBuild ? '' : latest;
+            checkedEtag = response.headers.get('ETag') || '';
+          }
+          if (manual || !availableBuild) snoozedBuild = '';
+          checkStatus = availableBuild ? 'Update available. Close Settings to install.' : 'Up to date';
+        } catch (err) {
+          checkStatus = 'Could not check. Will retry automatically.';
+        } finally {
+          clearTimeout(timer);
+          checking = false;
+          paintUpdates();
+        }
+      }
+
+      function resumePour() {
+        if (document.hidden) return;
+        flushCloudRefresh();
+        checkUpdates(false);
+      }
+
+      function restoreUpdateDraft() {
+        try {
+          var raw = sessionStorage.getItem(draftKey);
+          if (!raw) return;
+          sessionStorage.removeItem(draftKey);
+          var draft = JSON.parse(raw);
+          if (draft.user !== state.currentUserId || draft.group !== state.activeGroupId ||
+              !Array.isArray(draft.parsedItems) || Date.now() - draft.saved > 600000) return;
+          ui.nlText = draft.nlText;
+          ui.parsedItems = draft.parsedItems;
+          ui.dateMode = draft.dateMode;
+          ui.customDateTime = draft.customDateTime;
+          ui.tab = draft.tab;
+          ui.feedSub = draft.feedSub;
+          ui.statsTimeframe = draft.statsTimeframe;
+        } catch (err) { /* A normal launch does not require session storage. */ }
+      }
+
+      async function applyUpdate() {
+        if (!availableBuild || applying || ui.sheet || ui.wrappedDeck) return;
+        if (!validStrengths()) { showNotice('Finish editing your serving size and strength first.'); return; }
+        if (!navigator.onLine) { showNotice('Reconnect before updating.'); return; }
+        applying = true;
+        paintUpdates();
+        var app = document.getElementById('app');
+        app.inert = true;
+        var timeout;
+        try {
+          if (CloudSync.ready && !state.isDemo && getActiveGroup()) {
+            await Promise.race([CloudSync.db.waitForPendingWrites(), new Promise(function (_, reject) {
+              timeout = setTimeout(function () { reject(Error('Still syncing. Try updating again shortly.')); }, 8000);
+            })]);
+          }
+          var stored = StorageService.load();
+          if (!stored || stored.currentUserId !== state.currentUserId || stored.activeGroupId !== state.activeGroupId ||
+              StorageService.saveFailed) throw Error('Could not verify your saved group. Update paused.');
+          sessionStorage.setItem(draftKey, JSON.stringify({
+            user: state.currentUserId, group: state.activeGroupId, saved: Date.now(),
+            nlText: ui.nlText, parsedItems: ui.parsedItems, dateMode: ui.dateMode,
+            customDateTime: ui.customDateTime, tab: ui.tab, feedSub: ui.feedSub, statsTimeframe: ui.statsTimeframe
+          }));
+          var fresh = new URL(pageUrl.href);
+          fresh.searchParams.set('pour_build', availableBuild);
+          location.replace(fresh.href);
+        } catch (err) {
+          app.inert = false;
+          applying = false;
+          paintUpdates();
+          showNotice(err.name === 'Error' ? err.message : 'Could not save your draft. Update paused.');
+        } finally { clearTimeout(timeout); }
+      }
+
+      document.getElementById('apply-update').addEventListener('click', applyUpdate);
+      document.getElementById('later-update').addEventListener('click', function () {
+        snoozedBuild = availableBuild;
+        paintUpdates();
+      });
+      document.addEventListener('visibilitychange', resumePour);
+      window.addEventListener('pageshow', resumePour);
+      window.addEventListener('online', resumePour);
+      setInterval(function () { checkUpdates(false); }, 60000);
+      restoreUpdateDraft();
 
       initPwaAssets();
       render();
