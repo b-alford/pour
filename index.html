@@ -37,6 +37,7 @@
       --grad-primary: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 36%, #EC4899 74%, #F43F5E 100%);
       --grad-cool: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
       --grad-warm: linear-gradient(135deg, #A855F7 0%, #EC4899 55%, #F43F5E 100%);
+      --grad-cta: linear-gradient(135deg, #8B5CF6 0%, #EC4899 58%, #F43F5E 100%);
       --grad-surface: linear-gradient(160deg, rgba(28, 22, 52, 0.72) 0%, rgba(12, 10, 22, 0.92) 100%);
       --specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
@@ -1955,6 +1956,255 @@
       color: #FDE68A;
     }
 
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    @keyframes viewEnter {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tactile micro-feedback & smooth SVG/bar fills */
+    .quick-tile-minimal, .btn, .date-micro-btn {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .quick-tile-minimal:active, .btn:active, .date-micro-btn:active {
+      transform: scale(0.975);
+    }
+    .bac-ring-fg {
+      transition: stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
+    }
+    .bar-fill, .cat-bar-fill, .bac-bar-fill {
+      transition: width 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Auto-complete chips below #nl-input */
+    .nl-ac-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      min-height: 0;
+    }
+    .nl-ac-tray:empty {
+      display: none;
+      margin-top: 0;
+    }
+    .nl-ac-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(167, 139, 250, 0.24);
+      background: rgba(24, 19, 44, 0.92);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+      animation: viewEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nl-ac-chip:hover {
+      border-color: rgba(236, 72, 153, 0.45);
+      background: rgba(38, 28, 66, 0.96);
+    }
+    .nl-ac-chip:active {
+      transform: scale(0.96);
+      border-color: rgba(236, 72, 153, 0.65);
+    }
+    .nl-ac-chip .cat-dot {
+      width: 6px;
+      height: 6px;
+    }
+    .nl-ac-hist {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Swipe-to-delete on Recent logs */
+    .swipe-row {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #120E22;
+      transition: max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+      max-height: 120px;
+    }
+    .swipe-row:last-child {
+      border-bottom: none;
+    }
+    .swipe-row.is-removing {
+      max-height: 0;
+      opacity: 0;
+      border-bottom-color: transparent;
+    }
+    .swipe-actions {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.82) 0%, #E11D48 45%, #BE123C 100%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.12s ease, background 0.16s ease;
+    }
+    .swipe-row.is-swiping .swipe-actions,
+    .swipe-row.is-open .swipe-actions,
+    .swipe-row.is-armed .swipe-actions {
+      opacity: 1;
+      visibility: visible;
+    }
+    .swipe-row.is-open .swipe-actions,
+    .swipe-row.is-armed .swipe-actions {
+      pointer-events: auto;
+    }
+    .swipe-row.is-armed .swipe-actions {
+      background: linear-gradient(90deg, #E11D48 0%, #F43F5E 100%);
+    }
+    .swipe-delete-btn {
+      width: 84px;
+      border: none;
+      background: transparent;
+      color: #FFF1F2;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 0 10px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .swipe-delete-btn:active {
+      background: rgba(0, 0, 0, 0.16);
+    }
+    .log-row-simple.swipe-content {
+      position: relative;
+      z-index: 2;
+      background: #120E22;
+      border-bottom: none;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+      will-change: transform;
+      touch-action: pan-y;
+    }
+    .log-row-simple.swipe-content:hover {
+      background: #1A1530;
+    }
+    .log-row-simple.swipe-content:active {
+      background: #23193B;
+    }
+    .swipe-row.is-dragging .log-row-simple.swipe-content {
+      transition: none;
+      background: #120E22;
+    }
+    .swipe-row.is-open .log-row-simple.swipe-content {
+      transform: translate3d(-84px, 0, 0);
+    }
+
+    /* Pull-to-refresh pill & subtle shimmer bar */
+    .ptr-anchor {
+      position: relative;
+      height: 0;
+      z-index: 38;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .ptr-pill {
+      position: absolute;
+      top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 16, 36, 0.94);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translate3d(0, -18px, 0) scale(0.92);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, border-color 0.18s ease;
+      will-change: transform, opacity;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .ptr-pill.is-pulling {
+      transition: none;
+    }
+    .ptr-pill.is-ready {
+      border-color: rgba(236, 72, 153, 0.55);
+    }
+    .ptr-pill.is-refreshing {
+      opacity: 1;
+      transform: translate3d(0, 6px, 0) scale(1);
+      border-color: rgba(139, 92, 246, 0.55);
+    }
+    .ptr-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(167, 139, 250, 0.24);
+      border-top-color: #EC4899;
+      flex-shrink: 0;
+      transition: transform 0.12s linear;
+    }
+    .ptr-pill.is-refreshing .ptr-spinner {
+      animation: ptrSpin 0.72s linear infinite;
+    }
+    @keyframes ptrSpin {
+      to { transform: rotate(360deg); }
+    }
+    .ptr-shimmer-bar {
+      position: sticky;
+      top: calc(var(--safe-top) + 56px);
+      z-index: 39;
+      height: 2px;
+      width: 100%;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 0.22s ease;
+    }
+    .ptr-shimmer-bar.is-active {
+      opacity: 1;
+    }
+    .ptr-shimmer-bar::after {
+      content: "";
+      display: block;
+      width: 48%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, #3B82F6 25%, #8B5CF6 55%, #EC4899 80%, transparent 100%);
+      transform: translate3d(-100%, 0, 0);
+      animation: ptrShimmerSweep 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes ptrShimmerSweep {
+      0% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(260%, 0, 0); }
+    }
+
     /* ===== LAUNCH SPLASH ===== */
     #pour-splash {
       position: fixed;
@@ -1980,27 +2230,34 @@
 
     .splash-conic {
       position: absolute;
-      width: 420px;
-      height: 420px;
+      width: 440px;
+      height: 440px;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, rgba(59, 130, 246, 0.18), rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.26), rgba(244, 63, 94, 0.20), rgba(59, 130, 246, 0.18));
-      filter: blur(64px);
+      background: conic-gradient(from 0deg, rgba(59, 130, 246, 0.20), rgba(139, 92, 246, 0.30), rgba(236, 72, 153, 0.28), rgba(244, 63, 94, 0.22), rgba(59, 130, 246, 0.20));
+      filter: blur(66px);
       opacity: 0;
-      animation: splashConicIn 3.63s ease-out forwards;
+      transform: rotate(0deg) scale(0.75);
       pointer-events: none;
+      will-change: transform, opacity;
+    }
+    #pour-splash.is-playing .splash-conic {
+      animation: splashConicIn 3.85s ease-out forwards;
     }
 
     .splash-glow {
       position: absolute;
-      width: 260px;
-      height: 260px;
+      width: 272px;
+      height: 272px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.38) 0%, rgba(139, 92, 246, 0.24) 44%, transparent 74%);
-      filter: blur(34px);
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.40) 0%, rgba(139, 92, 246, 0.26) 44%, transparent 74%);
+      filter: blur(36px);
       opacity: 0;
-      transform: scale(0.45);
-      animation: splashGlowIn 2.47s cubic-bezier(0.16, 1, 0.3, 1) 0.20s forwards;
+      transform: scale(0.42);
       pointer-events: none;
+      will-change: transform, opacity;
+    }
+    #pour-splash.is-playing .splash-glow {
+      animation: splashGlowIn 2.65s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
     }
 
     .splash-ring {
@@ -2008,11 +2265,14 @@
       width: 112px;
       height: 112px;
       border-radius: 50%;
-      border: 1.5px solid rgba(236, 72, 153, 0.6);
+      border: 1.5px solid rgba(236, 72, 153, 0.62);
       opacity: 0;
       transform: scale(0.65);
-      animation: splashRingPulse 2.06s cubic-bezier(0.16, 1, 0.3, 1) 0.91s forwards;
       pointer-events: none;
+      will-change: transform, opacity;
+    }
+    #pour-splash.is-playing .splash-ring {
+      animation: splashRingPulse 2.15s cubic-bezier(0.16, 1, 0.3, 1) 1.05s forwards;
     }
 
     .splash-ring-2 {
@@ -2020,11 +2280,14 @@
       width: 112px;
       height: 112px;
       border-radius: 50%;
-      border: 1px solid rgba(139, 92, 246, 0.5);
+      border: 1px solid rgba(139, 92, 246, 0.52);
       opacity: 0;
       transform: scale(0.65);
-      animation: splashRingPulse 2.23s cubic-bezier(0.16, 1, 0.3, 1) 1.45s forwards;
       pointer-events: none;
+      will-change: transform, opacity;
+    }
+    #pour-splash.is-playing .splash-ring-2 {
+      animation: splashRingPulse 2.30s cubic-bezier(0.16, 1, 0.3, 1) 1.62s forwards;
     }
 
     .splash-sparks {
@@ -2042,7 +2305,10 @@
       background: #FBCFE8;
       box-shadow: 0 0 8px rgba(236, 72, 153, 0.85);
       opacity: 0;
-      animation: splashSparkFloat 2.97s ease-out forwards;
+      will-change: transform, opacity;
+    }
+    #pour-splash.is-playing .splash-spark {
+      animation: splashSparkFloat 3.10s ease-out forwards;
     }
 
     .splash-emblem {
@@ -2059,40 +2325,60 @@
       justify-content: center;
       opacity: 0;
       transform: scale(0.72) translateY(14px);
-      animation: splashEmblemIn 1.19s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+      will-change: transform, opacity;
+    }
+    #pour-splash.is-playing .splash-emblem {
+      animation: splashEmblemIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.10s forwards;
     }
 
     .splash-glass-outline {
       stroke-dasharray: 120;
       stroke-dashoffset: 120;
-      animation: splashDrawGlass 1.12s cubic-bezier(0.22, 1, 0.36, 1) 0.20s forwards;
+    }
+    #pour-splash.is-playing .splash-glass-outline {
+      animation: splashDrawGlass 1.12s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
     }
 
     .splash-stream {
       stroke-dasharray: 28;
       stroke-dashoffset: 28;
       opacity: 0;
-      animation: splashStreamPour 1.35s cubic-bezier(0.4, 0, 0.2, 1) 0.40s forwards;
+    }
+    #pour-splash.is-playing .splash-stream {
+      animation: splashStreamPour 1.38s cubic-bezier(0.4, 0, 0.2, 1) 0.48s forwards;
     }
 
     .splash-liquid {
       transform: translateY(25px);
-      animation: splashLiquidRise 1.73s cubic-bezier(0.22, 1, 0.36, 1) 0.59s forwards;
+      will-change: transform;
+    }
+    #pour-splash.is-playing .splash-liquid {
+      animation: splashLiquidRise 1.85s cubic-bezier(0.22, 1, 0.36, 1) 0.66s forwards;
     }
 
-    .splash-wave-front {
+    .splash-meniscus {
+      opacity: 0;
+    }
+    #pour-splash.is-playing .splash-meniscus {
+      animation: splashMeniscusIn 1.45s ease-out 1.05s forwards;
+    }
+
+    #pour-splash.is-playing .splash-wave-front {
       animation: splashWaveDrift 1.4s ease-in-out infinite alternate;
     }
 
     .splash-wave-back {
       opacity: 0.48;
+    }
+    #pour-splash.is-playing .splash-wave-back {
       animation: splashWaveDriftBack 1.7s ease-in-out infinite alternate;
     }
 
-    .splash-bub-1 { opacity: 0; animation: splashBubRise 1.40s ease-out 1.29s forwards; }
-    .splash-bub-2 { opacity: 0; animation: splashBubRise 1.40s ease-out 1.58s forwards; }
-    .splash-bub-3 { opacity: 0; animation: splashBubRise 1.40s ease-out 1.85s forwards; }
-    .splash-bub-4 { opacity: 0; animation: splashBubRise 1.32s ease-out 2.11s forwards; }
+    .splash-bub-1, .splash-bub-2, .splash-bub-3, .splash-bub-4 { opacity: 0; }
+    #pour-splash.is-playing .splash-bub-1 { animation: splashBubRise 1.45s ease-out 1.38s forwards; }
+    #pour-splash.is-playing .splash-bub-2 { animation: splashBubRise 1.45s ease-out 1.70s forwards; }
+    #pour-splash.is-playing .splash-bub-3 { animation: splashBubRise 1.45s ease-out 2.00s forwards; }
+    #pour-splash.is-playing .splash-bub-4 { animation: splashBubRise 1.38s ease-out 2.28s forwards; }
 
     .splash-wordmark {
       position: relative;
@@ -2107,8 +2393,10 @@
       -webkit-text-fill-color: transparent;
       opacity: 0;
       transform: translateY(14px);
-      filter: blur(6px);
-      animation: splashWordIn 1.12s cubic-bezier(0.22, 1, 0.36, 1) 1.02s forwards, splashShimmer 2.39s ease 1.29s forwards;
+      will-change: transform, opacity;
+    }
+    #pour-splash.is-playing .splash-wordmark {
+      animation: splashWordIn 1.12s cubic-bezier(0.22, 1, 0.36, 1) 1.22s forwards, splashShimmer 2.40s ease 1.48s forwards;
     }
 
     .splash-pill {
@@ -2126,7 +2414,10 @@
       color: #E9D5FF;
       opacity: 0;
       transform: translateY(8px);
-      animation: splashTextIn 0.92s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
+      will-change: transform, opacity;
+    }
+    #pour-splash.is-playing .splash-pill {
+      animation: splashTextIn 0.92s cubic-bezier(0.22, 1, 0.36, 1) 1.72s forwards;
     }
 
     .splash-progress-track {
@@ -2139,21 +2430,28 @@
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
       opacity: 0;
-      animation: splashTextIn 0.66s ease 1.24s forwards;
+    }
+    #pour-splash.is-playing .splash-progress-track {
+      animation: splashTextIn 0.66s ease 1.15s forwards;
     }
 
     .splash-progress-bar {
       height: 100%;
-      width: 0%;
+      width: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #3B82F6, #8B5CF6, #EC4899, #F43F5E);
-      animation: splashProgressFill 3.05s cubic-bezier(0.22, 1, 0.36, 1) 0.17s forwards;
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+    #pour-splash.is-playing .splash-progress-bar {
+      animation: splashProgressFill 3.45s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
     }
 
     @keyframes splashConicIn {
       0% { opacity: 0; transform: rotate(0deg) scale(0.75); }
-      35% { opacity: 0.9; }
-      100% { opacity: 0.7; transform: rotate(95deg) scale(1.06); }
+      35% { opacity: 0.92; }
+      100% { opacity: 0.72; transform: rotate(102deg) scale(1.06); }
     }
 
     @keyframes splashGlowIn {
@@ -2163,8 +2461,8 @@
     }
 
     @keyframes splashRingPulse {
-      0% { opacity: 0.8; transform: scale(0.75); }
-      100% { opacity: 0; transform: scale(2.55); }
+      0% { opacity: 0.82; transform: scale(0.75); }
+      100% { opacity: 0; transform: scale(2.6); }
     }
 
     @keyframes splashSparkFloat {
@@ -2196,6 +2494,12 @@
       100% { transform: translateY(0); }
     }
 
+    @keyframes splashMeniscusIn {
+      0% { opacity: 0; }
+      50% { opacity: 0.72; }
+      100% { opacity: 0.52; }
+    }
+
     @keyframes splashWaveDrift {
       0% { transform: translateX(-3px); }
       100% { transform: translateX(3px); }
@@ -2213,8 +2517,8 @@
     }
 
     @keyframes splashWordIn {
-      0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
-      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes splashTextIn {
@@ -2228,8 +2532,8 @@
     }
 
     @keyframes splashProgressFill {
-      0% { width: 0%; }
-      100% { width: 100%; }
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
     }
 
     #app.app-entering {
@@ -2394,6 +2698,7 @@
           <g class="splash-liquid">
             <path class="splash-wave-back" d="M6 21C11 18.5 16 23.5 22 21C28 18.5 33 23.5 38 21V40H6V21Z" fill="url(#splashLiqBackG)"/>
             <path class="splash-wave-front" d="M6 22C11 24 16 19.5 22 21.8C28 24 33 19.5 38 21.8V40H6V22Z" fill="url(#splashLiqG)"/>
+            <path class="splash-meniscus splash-wave-front" d="M8 22.1C12.5 23.6 17 20.1 22 21.8C27 23.6 31.5 20.1 36 21.8" stroke="rgba(255,255,255,0.72)" stroke-width="1.15" stroke-linecap="round" fill="none"/>
             <circle class="splash-bub-1" cx="17" cy="32" r="1.5" fill="#FBCFE8"/>
             <circle class="splash-bub-2" cx="25.5" cy="29" r="1.25" fill="#BFDBFE"/>
             <circle class="splash-bub-3" cx="21" cy="34" r="1.1" fill="#FFFFFF"/>
@@ -2421,10 +2726,17 @@
           pillEl.classList.add('is-nye');
         }
       }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        splash.remove();
+        return;
+      }
       var dismissed = false;
+      var started = false;
+      var dismissTimer = null;
       function dismissSplash() {
         if (dismissed) return;
         dismissed = true;
+        if (dismissTimer) clearTimeout(dismissTimer);
         splash.classList.add('is-exiting');
         if (appEl) {
           appEl.classList.add('app-entering');
@@ -2434,10 +2746,28 @@
           if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
         }, 580);
       }
+      function startSplashPlayback() {
+        if (started || dismissed) return;
+        started = true;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            if (dismissed) return;
+            splash.classList.add('is-playing');
+            dismissTimer = setTimeout(dismissSplash, 3850);
+          });
+        });
+      }
       splash.addEventListener('click', dismissSplash);
       splash.addEventListener('touchstart', dismissSplash, { passive: true });
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) splash.remove();
-      else setTimeout(dismissSplash, 3400);
+      if (document.readyState === 'complete') {
+        startSplashPlayback();
+      } else {
+        window.addEventListener('load', startSplashPlayback, { once: true });
+        document.addEventListener('DOMContentLoaded', function () {
+          setTimeout(startSplashPlayback, 80);
+        }, { once: true });
+        setTimeout(startSplashPlayback, 260);
+      }
     })();
   </script>
 
@@ -3289,6 +3619,102 @@
           if (!group || !group.inviteCode) return;
           this.db.collection('groups').doc(group.inviteCode.toUpperCase())
             .collection('logs').doc(logId).delete().catch(function () {});
+        },
+
+        forceRefreshActiveGroup: function (onDone) {
+          var self = this;
+          var finished = false;
+          function done() {
+            if (finished) return;
+            finished = true;
+            if (typeof onDone === 'function') onDone();
+          }
+          var group = getActiveGroup();
+          if (!this.ready || !this.db || state.isDemo || !group || !group.inviteCode || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+            render();
+            done();
+            return;
+          }
+          var code = group.inviteCode.toUpperCase();
+          var grpRef = this.db.collection('groups').doc(code);
+          function readFresh(ref) {
+            return ref.get({ source: 'server' }).catch(function () { return ref.get(); });
+          }
+          Promise.all([
+            readFresh(grpRef),
+            readFresh(grpRef.collection('members')),
+            readFresh(grpRef.collection('logs'))
+          ]).then(function (results) {
+            var grpSnap = results[0], memSnap = results[1], logsSnap = results[2];
+            if (state.isDemo || self.activeCode !== code) { done(); return; }
+            if (grpSnap && grpSnap.exists) {
+              var data = grpSnap.data();
+              if (Array.isArray(data.memberIds)) {
+                var removed = Array.isArray(data.removedIds) ? data.removedIds : [];
+                if (removed.includes(state.currentUserId)) {
+                  self.detachListeners();
+                  state.groups = state.groups.filter(function (g) { return g.id !== group.id; });
+                  var me = getCurrentUser();
+                  if (me) me.groupIds = (me.groupIds || []).filter(function (id) { return id !== group.id; });
+                  state.activeGroupId = null;
+                  ui.sheet = null;
+                  saveState(); render(); showNotice('You are no longer in this group.');
+                  done(); return;
+                }
+                group.name = data.name || group.name;
+                group.createdBy = data.createdBy || group.createdBy;
+                group.memberIds = data.memberIds.filter(function (id) { return !removed.includes(id); });
+              }
+            }
+            if (memSnap) {
+              memSnap.forEach(function (doc) {
+                var m = doc.data();
+                if (!m || !m.id || m.id === state.currentUserId) return;
+                var existing = state.users.find(function (u) { return u.id === m.id; });
+                if (existing) {
+                  existing.displayName = m.displayName;
+                  existing.monogram = m.monogram;
+                  existing.avatarColor = m.avatarColor;
+                  existing.avatarPhoto = m.avatarPhoto || '';
+                  existing.tbwLiters = m.tbwLiters || null;
+                  existing.hasBodyMetrics = !!m.hasBodyMetrics;
+                } else {
+                  state.users.push({
+                    id: m.id,
+                    displayName: m.displayName || 'Friend',
+                    monogram: m.monogram || makeMonogram(m.displayName || 'F'),
+                    avatarColor: m.avatarColor || 'slate',
+                    avatarPhoto: m.avatarPhoto || '',
+                    tbwLiters: m.tbwLiters || null,
+                    hasBodyMetrics: !!m.hasBodyMetrics,
+                    groupIds: [group.id],
+                    createdAt: new Date().toISOString()
+                  });
+                }
+              });
+            }
+            if (logsSnap) {
+              var remoteLogs = [];
+              var remoteIds = {};
+              logsSnap.forEach(function (doc) {
+                var l = doc.data();
+                if (l && l.id) { remoteLogs.push(l); remoteIds[l.id] = true; }
+              });
+              var otherLogs = state.logs.filter(function (l) {
+                return l.groupId !== group.id && !remoteIds[l.id];
+              });
+              state.logs = remoteLogs.concat(otherLogs).sort(function (a, b) {
+                return new Date(b.timestamp) - new Date(a.timestamp);
+              });
+            }
+            saveState();
+            render();
+            done();
+          }).catch(function () {
+            // Silently recover offline or on transient network failure
+            render();
+            done();
+          });
         }
       };
 
@@ -3702,8 +4128,8 @@
               '<span>' + escapeHtml(u.displayName) + (me ? ' (you)' : '') +
               '<small>' + (id === group.createdBy ? 'Creator · ' : '') + escapeHtml(id.slice(-5)) + ' · ' +
               (logs.length ? 'Last log ' + formatRelativeTime(logs[0].timestamp) : 'No logs') + '</small></span>' +
-              (!me ? '<button class="btn btn-secondary" data-action="' + (owner ? 'remove-member' : 'hide-member') +
-              '" data-id="' + escapeHtml(id) + '">' + (owner ? 'Remove' : hidden ? 'Show' : 'Hide') + '</button>' : '') + '</div>';
+              (!me ? '<button class="btn ' + (owner && ui.sheet && ui.sheet.data && ui.sheet.data.confirmRemoveId === id ? 'btn-danger' : 'btn-secondary') + '" data-action="' + (owner ? 'remove-member' : 'hide-member') +
+              '" data-id="' + escapeHtml(id) + '">' + (owner ? (ui.sheet && ui.sheet.data && ui.sheet.data.confirmRemoveId === id ? 'Confirm?' : 'Remove') : hidden ? 'Show' : 'Hide') + '</button>' : '') + '</div>';
           }).join('') +
           '<div class="entry-help">' + (owner ? 'Removing a member keeps their logs archived. They can rejoin with the code.' :
           'Hide duplicates on this device. Only the creator can remove members for everyone.') + '</div></div><div class="divider"></div>';
@@ -3714,8 +4140,16 @@
         if (!group || group.createdBy !== state.currentUserId || id === state.currentUserId) return;
         var name = id ? '' : document.getElementById('crew-name').value.trim();
         if (!id && !name) { showNotice('Enter a group name'); return; }
-        if (id && (!group.memberIds.includes(id) || !confirm('Remove ' + getUserById(id).displayName +
-            ' (' + id.slice(-5) + ') from ' + group.name + '? Their logs will stay archived.'))) return;
+        if (id) {
+          if (!group.memberIds.includes(id)) return;
+          if (!ui.sheet || !ui.sheet.data || ui.sheet.data.confirmRemoveId !== id) {
+            if (ui.sheet && ui.sheet.data) ui.sheet.data.confirmRemoveId = id;
+            render();
+            showNotice('Tap Confirm to remove ' + getUserById(id).displayName + ' (logs stay archived).');
+            return;
+          }
+          ui.sheet.data.confirmRemoveId = null;
+        }
         if (!state.isDemo) {
           if (!CloudSync.ready || !navigator.onLine) { showNotice('Connect to edit the group.'); return; }
           var ref = CloudSync.db.collection('groups').doc(group.inviteCode);
@@ -4203,14 +4637,19 @@
       function getUserById(id) { return state.users.find(function (u) { return u.id === id; }) || { displayName: 'Member', monogram: 'MB', avatarColor: 'slate' }; }
       function getUserLogs() { return state.logs.filter(function (l) { return l.userId === state.currentUserId; }); }
 
-      function showToast(message, undoLogIds) {
+      function showToast(message, undoLogIds, undoDeletedLogs) {
         if (ui.toast && ui.toast.timerId) clearTimeout(ui.toast.timerId);
         var timer = setTimeout(function () {
           ui.toast = null;
           var toast = document.querySelector('#app .toast');
           if (toast) toast.remove();
         }, 5000);
-        ui.toast = { message: message, undoLogIds: undoLogIds || null, timerId: timer };
+        ui.toast = {
+          message: message,
+          undoLogIds: undoLogIds || null,
+          undoDeletedLogs: (undoDeletedLogs && undoDeletedLogs.length) ? undoDeletedLogs : null,
+          timerId: timer
+        };
         render();
       }
 
@@ -4267,8 +4706,36 @@
         showToast(label, createdIds);
       }
 
+      function deleteLogWithUndo(logId) {
+        if (!logId) return;
+        var target = state.logs.find(function (l) { return l.id === logId; });
+        if (!target) return;
+        var snapshot = JSON.parse(JSON.stringify(target));
+        CloudSync.deleteLog(logId);
+        state.logs = state.logs.filter(function (l) { return l.id !== logId; });
+        saveState();
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+        showToast('Deleted ' + (snapshot.drinkName || 'entry'), null, [snapshot]);
+      }
+
       function undoLastLogs() {
-        if (!ui.toast || !ui.toast.undoLogIds) return;
+        if (!ui.toast) return;
+        if (ui.toast.undoDeletedLogs && ui.toast.undoDeletedLogs.length) {
+          var toRestore = ui.toast.undoDeletedLogs.slice();
+          clearTimeout(ui.toast.timerId);
+          ui.toast = null;
+          toRestore.forEach(function (entry) {
+            if (!state.logs.some(function (l) { return l.id === entry.id; })) {
+              state.logs.unshift(entry);
+            }
+            CloudSync.upsertLog(entry);
+          });
+          state.logs.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
+          saveState();
+          showToast('Entry restored');
+          return;
+        }
+        if (!ui.toast.undoLogIds) return;
         var rm = {};
         ui.toast.undoLogIds.forEach(function (id) { rm[id] = true; CloudSync.deleteLog(id); });
         state.logs = state.logs.filter(function (l) { return !rm[l.id]; });
@@ -4509,6 +4976,146 @@
         return parsedHtml;
       }
 
+      function extractTrailingChunk(rawText) {
+        var text = String(rawText || '');
+        if (!text.trim()) return { prefix: '', qtyPrefix: '', query: '' };
+        // Find last separator among comma, +, semicolon, or top-level " and " / " & "
+        var sepIdx = -1;
+        var sepLen = 0;
+        var re = /(?:,|;|\+|\s+(?:and|&)\s+)/gi;
+        var m;
+        while ((m = re.exec(text)) !== null) {
+          var isAmpOrAnd = /^\s+(?:and|&)\s+$/i.test(m[0]);
+          if (isAmpOrAnd) {
+            var afterPrev = text.slice(sepIdx >= 0 ? sepIdx + sepLen : 0).trim().toLowerCase();
+            var isProtected = PROTECTED_COMPOUNDS.some(function (pc) {
+              return pc.indexOf(afterPrev) === 0 || afterPrev.indexOf(pc) === 0;
+            });
+            if (isProtected) continue;
+          }
+          sepIdx = m.index;
+          sepLen = m[0].length;
+        }
+        var prefix = sepIdx >= 0 ? text.slice(0, sepIdx + sepLen) : '';
+        var chunk = sepIdx >= 0 ? text.slice(sepIdx + sepLen) : text;
+        var leadWsMatch = chunk.match(/^\s*/);
+        var leadWs = leadWsMatch ? leadWsMatch[0] : '';
+        var trimmed = chunk.slice(leadWs.length);
+        prefix += leadWs;
+        var qtyMatch = trimmed.match(/^((?:\d+(?:\.\d+)?\s*[x×]?|a|an|one|single|two|couple|pair|double|three|triple|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen)\s+)/i);
+        var qtyPrefix = qtyMatch ? qtyMatch[1] : '';
+        var query = trimmed.slice(qtyPrefix.length);
+        return { prefix: prefix, qtyPrefix: qtyPrefix, query: query };
+      }
+
+      function getDrinkSuggestions(rawText) {
+        var parts = extractTrailingChunk(rawText);
+        var q = (parts.query || '').trim().toLowerCase();
+        if (!q || q.length < 1) return [];
+        // Don't suggest while user is typing trailing strength modifiers like "at 8%" or "16 oz"
+        if (/\b(?:oz|abv|std|%|ml|pint|can|bottle)\b/i.test(q)) return [];
+
+        var userLogs = getUserLogs();
+        var nowMs = Date.now();
+        var historyMap = {};
+        userLogs.forEach(function (l) {
+          var name = (l.drinkName || '').trim();
+          if (!name) return;
+          var key = name.toLowerCase();
+          var ts = new Date(l.timestamp).getTime() || 0;
+          var qty = Number(l.quantity) || 1;
+          if (!historyMap[key]) {
+            historyMap[key] = { name: name, category: l.category || 'Beer', count: 0, lastTs: ts };
+          }
+          historyMap[key].count += qty;
+          if (ts > historyMap[key].lastTs) historyMap[key].lastTs = ts;
+        });
+
+        var candidates = {};
+        Object.keys(historyMap).forEach(function (key) {
+          var h = historyMap[key];
+          var daysAgo = Math.max(0, (nowMs - h.lastTs) / (24 * 3600 * 1000));
+          var recencyBoost = Math.max(0, 18 - daysAgo * 1.2);
+          candidates[key] = {
+            name: h.name,
+            category: h.category,
+            aliases: [key],
+            isHistory: true,
+            baseScore: 40 + Math.min(35, h.count * 4.5) + recencyBoost
+          };
+        });
+
+        CANONICAL_DRINKS.forEach(function (d) {
+          var key = d.name.toLowerCase();
+          if (candidates[key]) {
+            candidates[key].aliases = candidates[key].aliases.concat(d.aliases || []);
+          } else {
+            candidates[key] = {
+              name: d.name,
+              category: d.cat || 'Beer',
+              aliases: [key].concat(d.aliases || []),
+              isHistory: false,
+              baseScore: 10
+            };
+          }
+        });
+
+        var scored = [];
+        Object.keys(candidates).forEach(function (key) {
+          var c = candidates[key];
+          var nameLow = c.name.toLowerCase();
+          if (nameLow === q) return; // Already exact match
+          var matchScore = 0;
+          if (nameLow.indexOf(q) === 0) matchScore = 100;
+          else if (nameLow.indexOf(' ' + q) !== -1) matchScore = 76;
+          else if (nameLow.indexOf(q) !== -1) matchScore = 54;
+          else {
+            for (var i = 0; i < c.aliases.length; i++) {
+              var al = String(c.aliases[i] || '').toLowerCase();
+              if (al.indexOf(q) === 0) { matchScore = Math.max(matchScore, 84); break; }
+              if (al.indexOf(q) !== -1) { matchScore = Math.max(matchScore, 44); }
+            }
+          }
+          if (matchScore > 0) {
+            scored.push({
+              name: c.name,
+              category: c.category,
+              isHistory: c.isHistory,
+              score: matchScore + c.baseScore - Math.min(12, c.name.length * 0.25)
+            });
+          }
+        });
+
+        scored.sort(function (a, b) { return b.score - a.score; });
+        return scored.slice(0, 4);
+      }
+
+      function renderNlAutocomplete() {
+        var items = getDrinkSuggestions(ui.nlText);
+        if (!items.length) return '';
+        return items.map(function (item) {
+          var safeCat = escapeHtml(item.category || 'Beer');
+          return '' +
+            '<button type="button" class="nl-ac-chip" role="option" data-action="nl-ac-pick" data-name="' + escapeHtml(item.name) + '">' +
+              '<span class="cat-dot cat-' + safeCat + '"></span>' +
+              '<span>' + escapeHtml(item.name) + '</span>' +
+              (item.isHistory ? '<span class="nl-ac-hist">★</span>' : '') +
+            '</button>';
+        }).join('');
+      }
+
+      function refreshDrinkPreviewDom() {
+        var preview = document.getElementById('drink-preview');
+        if (preview) {
+          preview.innerHTML = renderDrinkPreview();
+          preview.querySelectorAll('.strength').forEach(function (box) { updateStrength(box); });
+        }
+        var ac = document.getElementById('nl-autocomplete');
+        if (ac) ac.innerHTML = renderNlAutocomplete();
+        var clr = document.querySelector('.nl-clear');
+        if (clr) clr.hidden = !ui.nlText;
+      }
+
       function renderLogTab() {
         var userLogs = getUserLogs();
         var common = computeMostCommonDrinks(userLogs);
@@ -4581,6 +5188,7 @@
                   '<input id="nl-input" class="input-box nl-input" type="text" placeholder="e.g. 2 ciders at 8%" value="' + escapeHtml(ui.nlText) + '" autocomplete="off" />' +
                   '<button type="button" class="nl-clear" data-action="nl-clear" aria-label="Clear input" ' + (ui.nlText ? '' : 'hidden') + '>' + svgIcon('x', 16) + '</button>' +
                 '</div>' +
+                '<div id="nl-autocomplete" class="nl-ac-tray" role="listbox" aria-label="Drink suggestions">' + renderNlAutocomplete() + '</div>' +
                 '<div class="entry-help">Try “16 oz 8% cider”, “NA beer” or “margarita 1.5 std”. Add another with “and”. Review each serving below.</div>' +
                 '<div class="date-micro-row">' +
                   '<div class="date-micro-group">' +
@@ -4637,13 +5245,18 @@
                         '<div class="log-list">' +
                           g.items.map(function (item) {
                             return '' +
-                              '<button type="button" class="log-row-simple" data-action="open-edit-log" data-id="' + item.id + '">' +
-                                '<div class="log-row-main">' +
-                                  '<span class="cat-dot cat-' + item.category + '"></span>' +
-                                  '<div class="log-row-title">' + (item.quantity > 1 ? '<span class="tabular" style="color:#F472B6;margin-right:5px;">' + item.quantity + 'x</span>' : '') + escapeHtml(item.drinkName) + (isNYELog(item) ? '<span class=\"nye-tag\">NYE \'26</span>' : '') + (isLateNightLog(item) ? '<span class="late-tag">Late</span>' : '') + '</div>' +
+                              '<div class="swipe-row" data-log-id="' + escapeHtml(item.id) + '">' +
+                                '<div class="swipe-actions" aria-hidden="true">' +
+                                  '<button type="button" class="swipe-delete-btn" data-action="swipe-delete-log" data-id="' + escapeHtml(item.id) + '" tabindex="-1" aria-label="Delete ' + escapeHtml(item.drinkName) + '">Delete</button>' +
                                 '</div>' +
-                                '<span class="tabular" style="font-size:12px;color:var(--text-secondary);flex-shrink:0;">' + logStd(item) + ' std<br>' + formatTime(item.timestamp) + '</span>' +
-                              '</button>';
+                                '<button type="button" class="log-row-simple swipe-content" data-action="open-edit-log" data-id="' + escapeHtml(item.id) + '">' +
+                                  '<div class="log-row-main">' +
+                                    '<span class="cat-dot cat-' + escapeHtml(item.category) + '"></span>' +
+                                    '<div class="log-row-title">' + (item.quantity > 1 ? '<span class="tabular" style="color:#F472B6;margin-right:5px;">' + item.quantity + 'x</span>' : '') + escapeHtml(item.drinkName) + (isNYELog(item) ? '<span class=\"nye-tag\">NYE \'26</span>' : '') + (isLateNightLog(item) ? '<span class="late-tag">Late</span>' : '') + '</div>' +
+                                  '</div>' +
+                                  '<span class="tabular" style="font-size:12px;color:var(--text-secondary);flex-shrink:0;">' + logStd(item) + ' std<br>' + formatTime(item.timestamp) + '</span>' +
+                                '</button>' +
+                              '</div>';
                           }).join('') +
                         '</div>' +
                       '</div>';
@@ -5355,7 +5968,8 @@
 
       function renderToast() {
         if (!ui.toast) return '';
-        return '<div class="toast" role="status"><div class="toast-msg"><span style="color:var(--positive);display:inline-flex;">' + svgIcon('check', 16) + '</span><span>' + escapeHtml(ui.toast.message) + '</span></div>' + (ui.toast.undoLogIds ? '<button type="button" class="toast-undo" data-action="undo-log">Undo</button>' : '') + '</div>';
+        var canUndo = !!(ui.toast.undoLogIds || ui.toast.undoDeletedLogs);
+        return '<div class="toast" role="status"><div class="toast-msg"><span style="color:var(--positive);display:inline-flex;">' + svgIcon('check', 16) + '</span><span>' + escapeHtml(ui.toast.message) + '</span></div>' + (canUndo ? '<button type="button" class="toast-undo" data-action="undo-log">Undo</button>' : '') + '</div>';
       }
 
       function runCountUpAnimations() {
@@ -5394,7 +6008,11 @@
             tabView = tabView.replace('<main class="main-view">', '<main class="main-view page-' + ui.tabTransition + '">');
             hdrHtml = hdrHtml.replace('<div class="header-text">', '<div class="header-text hdr-' + ui.tabTransition + '">');
           }
-          root.innerHTML = '<div class="app-shell">' + hdrHtml + tabView + renderBottomNav() + '</div>' + renderSheet() + renderWrappedStoryModal() + renderToast();
+          var ptrHtml = (ui.tab === 'feed' || ui.tab === 'live')
+            ? '<div id="ptr-shimmer" class="ptr-shimmer-bar' + (ui.ptrRefreshing ? ' is-active' : '') + '" aria-hidden="true"></div>' +
+              '<div class="ptr-anchor" aria-hidden="true"><div id="ptr-pill" class="ptr-pill' + (ui.ptrRefreshing ? ' is-refreshing' : '') + '"><span class="ptr-spinner"></span><span id="ptr-label">' + (ui.ptrRefreshing ? 'Refreshing…' : 'Pull to refresh') + '</span></div></div>'
+            : '';
+          root.innerHTML = '<div class="app-shell">' + hdrHtml + ptrHtml + tabView + renderBottomNav() + '</div>' + renderSheet() + renderWrappedStoryModal() + renderToast();
           ui.tabTransition = '';
         }
 
@@ -5487,10 +6105,7 @@
         else if (t.id === 'nl-input') {
           ui.nlText = t.value;
           ui.parsedItems = parseNaturalDrinkInput(ui.nlText);
-          document.querySelector('.nl-clear').hidden = !ui.nlText;
-          var preview = document.getElementById('drink-preview');
-          preview.innerHTML = renderDrinkPreview();
-          preview.querySelectorAll('.strength').forEach(function (box) { updateStrength(box); });
+          refreshDrinkPreviewDom();
         }
         else if (t.id === 'custom-dt-input') ui.customDateTime = t.value;
       });
@@ -5548,21 +6163,243 @@
         }
       });
 
+      document.addEventListener('mousedown', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.nl-ac-chip')) {
+          e.preventDefault();
+        }
+      });
+
+      var swipeGesture = null;
+      var suppressEditClickUntil = 0;
+      var ptrGesture = null;
+
+      function closeOpenSwipeRows(exceptRow) {
+        document.querySelectorAll('.swipe-row.is-open, .swipe-row.is-swiping').forEach(function (r) {
+          if (r === exceptRow) return;
+          r.classList.remove('is-open', 'is-armed', 'is-swiping');
+          var c = r.querySelector('.swipe-content');
+          if (c) c.style.transform = '';
+          var b = r.querySelector('.swipe-delete-btn');
+          if (b) b.tabIndex = -1;
+        });
+      }
+
+      function animateRemoveSwipeRow(row, logId) {
+        if (!row) { deleteLogWithUndo(logId); return; }
+        row.classList.remove('is-dragging', 'is-open');
+        var c = row.querySelector('.swipe-content');
+        if (c) {
+          c.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease';
+          c.style.transform = 'translate3d(-105%, 0, 0)';
+          c.style.opacity = '0';
+        }
+        row.classList.add('is-removing');
+        setTimeout(function () { deleteLogWithUndo(logId); }, 185);
+      }
+
       document.addEventListener('touchstart', function (e) {
-        if (!ui.wrappedDeck || !e.touches || !e.touches[0]) return;
-        ui.touchStartX = e.touches[0].clientX;
+        if (!e.touches || !e.touches[0]) return;
+        var t0 = e.touches[0];
+        if (ui.wrappedDeck) {
+          ui.touchStartX = t0.clientX;
+          return;
+        }
+        if (ui.sheet || memberDialog.open) return;
+
+        // 1. Swipe-to-delete on Recent log rows
+        var row = e.target && e.target.closest ? e.target.closest('.swipe-row') : null;
+        if (row && !e.target.closest('.swipe-delete-btn')) {
+          closeOpenSwipeRows(row);
+          var content = row.querySelector('.swipe-content');
+          var wasOpen = row.classList.contains('is-open');
+          swipeGesture = {
+            row: row,
+            content: content,
+            logId: row.getAttribute('data-log-id'),
+            startX: t0.clientX,
+            startY: t0.clientY,
+            baseTx: wasOpen ? -84 : 0,
+            tx: wasOpen ? -84 : 0,
+            wasOpen: wasOpen,
+            axis: null,
+            armedHaptic: false
+          };
+          return;
+        } else {
+          closeOpenSwipeRows(null);
+        }
+
+        // 2. Pull-to-refresh on Feed and Live when scrolled to top
+        if ((ui.tab === 'feed' || ui.tab === 'live') && !ui.ptrRefreshing && window.scrollY <= 0) {
+          if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+          ptrGesture = {
+            startX: t0.clientX,
+            startY: t0.clientY,
+            active: false,
+            pull: 0
+          };
+        }
       }, { passive: true });
 
-      document.addEventListener('touchend', function (e) {
-        if (!ui.wrappedDeck || ui.touchStartX === null || !e.changedTouches || !e.changedTouches[0]) return;
-        var dx = e.changedTouches[0].clientX - ui.touchStartX;
-        ui.touchStartX = null;
-        if (Math.abs(dx) < 45) return;
-        var maxS = ui.wrappedDeck.mode === 'me' ? 6 : 4;
-        if (dx < 0) { if (ui.wrappedDeck.slide < maxS) ui.wrappedDeck.slide++; else ui.wrappedDeck = null; }
-        else { if (ui.wrappedDeck.slide > 0) ui.wrappedDeck.slide--; }
-        render();
-      }, { passive: true });
+      document.addEventListener('touchmove', function (e) {
+        if (!e.touches || !e.touches[0]) return;
+        var t0 = e.touches[0];
+
+        if (swipeGesture) {
+          var dx = t0.clientX - swipeGesture.startX;
+          var dy = t0.clientY - swipeGesture.startY;
+          if (!swipeGesture.axis) {
+            if (Math.hypot(dx, dy) < 12) return;
+            var isHorizontal = Math.abs(dx) > Math.abs(dy) * 1.6;
+            var validDir = swipeGesture.wasOpen ? true : dx < -8;
+            if (isHorizontal && validDir) {
+              swipeGesture.axis = 'h';
+              swipeGesture.row.classList.add('is-dragging');
+            } else {
+              swipeGesture.axis = 'v';
+              swipeGesture = null;
+              return;
+            }
+          }
+          if (swipeGesture.axis === 'h') {
+            e.preventDefault();
+            var raw = swipeGesture.baseTx + dx;
+            var tx = raw > 0 ? 0 : (raw < -84 ? -84 + (raw + 84) * 0.55 : raw);
+            if (tx < -156) tx = -156;
+            swipeGesture.tx = tx;
+            if (swipeGesture.content) {
+              swipeGesture.content.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, 0, 0)';
+            }
+            swipeGesture.row.classList.toggle('is-swiping', tx < -4);
+            var isArmed = tx <= -122;
+            swipeGesture.row.classList.toggle('is-armed', isArmed);
+            if (isArmed && !swipeGesture.armedHaptic) {
+              swipeGesture.armedHaptic = true;
+              try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) {}
+            } else if (!isArmed) {
+              swipeGesture.armedHaptic = false;
+            }
+          }
+          return;
+        }
+
+        if (ptrGesture) {
+          if (window.scrollY > 0 && !ptrGesture.active) { ptrGesture = null; return; }
+          var pdx = t0.clientX - ptrGesture.startX;
+          var pdy = t0.clientY - ptrGesture.startY;
+          if (!ptrGesture.active) {
+            if (pdy < 10) return;
+            if (pdy > Math.abs(pdx) * 1.35 && window.scrollY <= 0) {
+              ptrGesture.active = true;
+            } else {
+              ptrGesture = null;
+              return;
+            }
+          }
+          if (ptrGesture.active) {
+            if (pdy <= 0) {
+              ptrGesture.pull = 0;
+            } else {
+              e.preventDefault();
+              ptrGesture.pull = Math.min(82, Math.pow(pdy, 0.78) * 2.4);
+            }
+            var pill = document.getElementById('ptr-pill');
+            var lbl = document.getElementById('ptr-label');
+            var spn = pill ? pill.querySelector('.ptr-spinner') : null;
+            if (pill) {
+              var ratio = Math.min(1, ptrGesture.pull / 56);
+              pill.classList.add('is-pulling');
+              pill.classList.toggle('is-ready', ptrGesture.pull >= 56);
+              pill.style.opacity = String(Math.min(1, ratio * 1.15).toFixed(2));
+              pill.style.transform = 'translate3d(0, ' + (-18 + ptrGesture.pull * 0.42).toFixed(1) + 'px, 0) scale(' + (0.92 + ratio * 0.08).toFixed(3) + ')';
+              if (spn) spn.style.transform = 'rotate(' + Math.round(ptrGesture.pull * 4.5) + 'deg)';
+              if (lbl) lbl.textContent = ptrGesture.pull >= 56 ? 'Release to refresh' : 'Pull to refresh';
+            }
+          }
+        }
+      }, { passive: false });
+
+      function finishTouchGestures(e) {
+        if (ui.wrappedDeck && ui.touchStartX !== null && e.changedTouches && e.changedTouches[0]) {
+          var wdx = e.changedTouches[0].clientX - ui.touchStartX;
+          ui.touchStartX = null;
+          if (Math.abs(wdx) >= 45) {
+            var maxS = ui.wrappedDeck.mode === 'me' ? 6 : 4;
+            if (wdx < 0) { if (ui.wrappedDeck.slide < maxS) ui.wrappedDeck.slide++; else ui.wrappedDeck = null; }
+            else { if (ui.wrappedDeck.slide > 0) ui.wrappedDeck.slide--; }
+            render();
+          }
+          return;
+        }
+
+        if (swipeGesture) {
+          var sg = swipeGesture;
+          swipeGesture = null;
+          sg.row.classList.remove('is-dragging');
+          if (sg.axis === 'h') {
+            suppressEditClickUntil = Date.now() + 340;
+            if (sg.tx <= -122) {
+              animateRemoveSwipeRow(sg.row, sg.logId);
+            } else if (sg.tx <= -44) {
+              sg.row.classList.add('is-open');
+              sg.row.classList.remove('is-armed', 'is-swiping');
+              if (sg.content) sg.content.style.transform = '';
+              var db = sg.row.querySelector('.swipe-delete-btn');
+              if (db) db.tabIndex = 0;
+            } else {
+              sg.row.classList.remove('is-open', 'is-armed', 'is-swiping');
+              if (sg.content) sg.content.style.transform = '';
+              var db2 = sg.row.querySelector('.swipe-delete-btn');
+              if (db2) db2.tabIndex = -1;
+            }
+          } else if (sg.wasOpen) {
+            suppressEditClickUntil = Date.now() + 260;
+            sg.row.classList.remove('is-open', 'is-armed', 'is-swiping');
+            if (sg.content) sg.content.style.transform = '';
+            var db3 = sg.row.querySelector('.swipe-delete-btn');
+            if (db3) db3.tabIndex = -1;
+          }
+        }
+
+        if (ptrGesture) {
+          var pg = ptrGesture;
+          ptrGesture = null;
+          var pill = document.getElementById('ptr-pill');
+          var lbl = document.getElementById('ptr-label');
+          var shimmer = document.getElementById('ptr-shimmer');
+          if (pg.active && pg.pull >= 56 && !ui.ptrRefreshing) {
+            ui.ptrRefreshing = true;
+            try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) {}
+            if (pill) {
+              pill.classList.remove('is-pulling', 'is-ready');
+              pill.classList.add('is-refreshing');
+              pill.style.opacity = '';
+              pill.style.transform = '';
+            }
+            if (lbl) lbl.textContent = 'Refreshing…';
+            if (shimmer) shimmer.classList.add('is-active');
+            var startedAt = Date.now();
+            CloudSync.forceRefreshActiveGroup(function () {
+              var elapsed = Date.now() - startedAt;
+              var waitMs = Math.max(0, 420 - elapsed);
+              setTimeout(function () {
+                ui.ptrRefreshing = false;
+                var p2 = document.getElementById('ptr-pill');
+                var s2 = document.getElementById('ptr-shimmer');
+                if (p2) p2.classList.remove('is-refreshing', 'is-ready', 'is-pulling');
+                if (s2) s2.classList.remove('is-active');
+              }, waitMs);
+            });
+          } else if (pill) {
+            pill.classList.remove('is-pulling', 'is-ready');
+            pill.style.opacity = '';
+            pill.style.transform = '';
+          }
+        }
+      }
+
+      document.addEventListener('touchend', finishTouchGestures, { passive: true });
+      document.addEventListener('touchcancel', finishTouchGestures, { passive: true });
 
       document.addEventListener('click', function (e) {
         var el = e.target.closest('[data-action]');
@@ -5636,14 +6473,58 @@
             render();
             break;
           }
-          case 'nl-clear': ui.nlText = ''; ui.parsedItems = []; render(); break;
+          case 'nl-clear': {
+            ui.nlText = '';
+            ui.parsedItems = [];
+            var nlInp = document.getElementById('nl-input');
+            if (nlInp) { nlInp.value = ''; nlInp.focus(); }
+            refreshDrinkPreviewDom();
+            break;
+          }
+          case 'nl-ac-pick': {
+            var pickedName = el.getAttribute('data-name') || '';
+            if (pickedName) {
+              var seg = extractTrailingChunk(ui.nlText);
+              ui.nlText = seg.prefix + seg.qtyPrefix + pickedName;
+              ui.parsedItems = parseNaturalDrinkInput(ui.nlText);
+              var nlEl = document.getElementById('nl-input');
+              if (nlEl) {
+                nlEl.value = ui.nlText;
+                nlEl.focus();
+                try { nlEl.setSelectionRange(ui.nlText.length, ui.nlText.length); } catch (err) {}
+              }
+              refreshDrinkPreviewDom();
+            }
+            break;
+          }
           case 'date-mode':
             ui.dateMode = el.getAttribute('data-mode');
             if (ui.dateMode === 'custom') ui.customDateTime = toLocalDateTimeInputValue(new Date());
             render(); break;
-          case 'parsed-inc': { var i1 = Number(el.getAttribute('data-idx')); if (ui.parsedItems[i1]) ui.parsedItems[i1].quantity = Math.min(30, ui.parsedItems[i1].quantity + 1); render(); break; }
-          case 'parsed-dec': { var i2 = Number(el.getAttribute('data-idx')); if (ui.parsedItems[i2]) { if (ui.parsedItems[i2].quantity > 1) ui.parsedItems[i2].quantity--; else ui.parsedItems.splice(i2, 1); } render(); break; }
-          case 'parsed-rm': ui.parsedItems.splice(Number(el.getAttribute('data-idx')), 1); render(); break;
+          case 'parsed-inc': {
+            var i1 = Number(el.getAttribute('data-idx'));
+            if (ui.parsedItems[i1]) ui.parsedItems[i1].quantity = Math.min(30, ui.parsedItems[i1].quantity + 1);
+            refreshDrinkPreviewDom();
+            break;
+          }
+          case 'parsed-dec': {
+            var i2 = Number(el.getAttribute('data-idx'));
+            if (ui.parsedItems[i2]) {
+              if (ui.parsedItems[i2].quantity > 1) ui.parsedItems[i2].quantity--;
+              else ui.parsedItems.splice(i2, 1);
+            }
+            refreshDrinkPreviewDom();
+            break;
+          }
+          case 'parsed-rm':
+            ui.parsedItems.splice(Number(el.getAttribute('data-idx')), 1);
+            refreshDrinkPreviewDom();
+            break;
+          case 'swipe-delete-log': {
+            var sRow = el.closest('.swipe-row');
+            animateRemoveSwipeRow(sRow, el.getAttribute('data-id'));
+            break;
+          }
           case 'commit-parsed':
             commitLogs(ui.parsedItems, { x: e.clientX, y: e.clientY }); ui.nlText = ''; ui.parsedItems = []; render(); break;
           case 'quick-tap': {
@@ -5655,6 +6536,7 @@
           case 'toggle-recent-all': ui.showAllRecent = !ui.showAllRecent; render(); break;
           case 'undo-log': undoLastLogs(); break;
           case 'open-edit-log': {
+            if (Date.now() < suppressEditClickUntil) break;
             var logObj = state.logs.find(function (l) { return l.id === el.getAttribute('data-id'); });
             if (logObj) {
               ui.sheet = {
@@ -5717,9 +6599,9 @@
             ui.sheet = null; render(); showToast('Entry updated'); break;
           }
           case 'delete-log':
-            CloudSync.deleteLog(el.getAttribute('data-id'));
-            state.logs = state.logs.filter(function (l) { return l.id !== el.getAttribute('data-id'); });
-            saveState(); ui.sheet = null; render(); showToast('Entry deleted'); break;
+            ui.sheet = null;
+            deleteLogWithUndo(el.getAttribute('data-id'));
+            break;
           case 'feed-sub': ui.feedSub = el.getAttribute('data-sub'); render(); break;
           case 'lb-filter': ui.lbFilter = el.getAttribute('data-filter'); render(); break;
           case 'toggle-cheers': {
@@ -5802,7 +6684,7 @@
             }
             break;
           }
-          case 'set-color': { var u = getCurrentUser(); if (u) { u.avatarColor = el.getAttribute('data-color'); saveState(); render(); } break; }
+          case 'set-color': { var u = getCurrentUser(); if (u) { u.avatarColor = el.getAttribute('data-color'); saveState(); CloudSync.syncProfile(u); render(); } break; }
           case 'save-profile': {
             var curU = getCurrentUser();
             if (curU) {
