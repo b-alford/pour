@@ -3187,7 +3187,7 @@
       }
 
       function getBacTier(bac) {
-        if (bac < 0.005) return { label: 'Sober', color: '#4ADE80', bg: 'rgba(74, 222, 128, 0.14)', alert: false };
+        if (bac < 0.005) return { label: 'Near zero', color: '#4ADE80', bg: 'rgba(74, 222, 128, 0.14)', alert: false };
         if (bac < 0.04) return { label: 'Chill', color: '#60A5FA', bg: 'rgba(96, 165, 250, 0.16)', alert: false };
         if (bac < 0.08) return { label: 'Buzzed', color: '#C084FC', bg: 'rgba(192, 132, 252, 0.18)', alert: false };
         if (bac < 0.14) return { label: 'High Pace', color: '#F472B6', bg: 'rgba(244, 114, 182, 0.20)', alert: false };
@@ -3203,6 +3203,25 @@
         return '~' + h + 'h ' + m + 'm';
       }
 
+      function sipDuration(log) {
+        var value = Number(log.sipMinutes);
+        if (log.sipMinutes != null && log.sipMinutes !== '' && Number.isFinite(value) && value >= 0 && value <= 180) return value;
+        return log.category === 'Shot' ? 0 : 20;
+      }
+
+      // Average the existing linear absorption model over evenly spaced sips.
+      function absorbedFraction(age, duration) {
+        var absorption = 30;
+        if (age <= 0) return 0;
+        if (age >= duration + absorption) return 1;
+        if (!duration) return age / absorption;
+        var short = Math.min(duration, absorption), long = Math.max(duration, absorption);
+        if (age <= short) return age * age / (2 * short * long);
+        if (age <= long) return (age - short / 2) / long;
+        var left = long + short - age;
+        return 1 - left * left / (2 * short * long);
+      }
+
       function computeLiveBAC(user, userLogs, nowDate) {
         var nowMs = (nowDate || new Date()).getTime();
         var windowStartMs = nowMs - 18 * 3600 * 1000;
@@ -3213,65 +3232,53 @@
 
         var recent = (userLogs || []).filter(function (l) {
           var t = new Date(l.timestamp).getTime();
-          return !isNaN(t) && t >= windowStartMs && t <= nowMs + 60000;
+          return !isNaN(t) && t >= windowStartMs && t <= nowMs;
         }).sort(function (a, b) { return new Date(a.timestamp) - new Date(b.timestamp); });
 
         if (!recent.length) {
           return {
-            currentBac: 0, peakBac: 0, minutesToSober: 0, soberAtLabel: 'Now',
+            currentBac: 0, peakBac: 0, minutesToSober: 0, soberAtLabel: '—',
             drinksInWindow: 0, usingDefault: usingDefault, tier: getBacTier(0), curve: []
           };
         }
 
-        var stepMin = 5;
-        var elimPerStep = 0.015 * (stepMin / 60);
-        var absorbMins = 30;
-        var startMs = Math.min(nowMs, new Date(recent[0].timestamp).getTime());
-        var startMin = Math.floor(startMs / (stepMin * 60000)) * stepMin;
-        var nowMin = Math.round(nowMs / (stepMin * 60000)) * stepMin;
-        var maxFutureMin = nowMin + 14 * 60;
-
-        var drinks = recent.map(function (l) {
-          var std = logStd(l);
-          var tMin = new Date(l.timestamp).getTime() / 60000;
-          return {
-            startMin: tMin,
-            endMin: tMin + absorbMins,
-            totalBac: (std * 14 * 0.806) / (tbw * 10)
-          };
+        // Minute offsets end at the actual current instant, never a future bucket.
+        var lastAbsorption = -Infinity;
+        var drinks = recent.filter(function (l) { return logStd(l) > 0; }).map(function (l) {
+          var start = (new Date(l.timestamp).getTime() - nowMs) / 60000;
+          var duration = sipDuration(l);
+          lastAbsorption = Math.max(lastAbsorption, start + duration + 30);
+          return { start: start, duration: duration, previous: 0,
+            totalBac: (logStd(l) * 14 * 0.806) / (tbw * 10) };
         });
-
-        var bac = 0, currentBac = 0, peakBac = 0, soberMin = null;
+        var pending = lastAbsorption > 0;
+        var bac = 0, currentBac = 0, peakBac = 0, soberMin = 0;
         var curve = [];
-        for (var m = startMin; m <= maxFutureMin; m += stepMin) {
+        for (var m = drinks.length ? Math.floor(drinks[0].start) : 0; m <= 14 * 60; m++) {
           var absorbed = 0;
           for (var d = 0; d < drinks.length; d++) {
             var dr = drinks[d];
-            var oStart = Math.max(m, dr.startMin);
-            var oEnd = Math.min(m + stepMin, dr.endMin);
-            if (oEnd > oStart) {
-              absorbed += dr.totalBac * ((oEnd - oStart) / absorbMins);
-            }
+            if (m <= dr.start || dr.previous === 1) continue;
+            var fraction = absorbedFraction(m - dr.start, dr.duration);
+            absorbed += dr.totalBac * (fraction - dr.previous);
+            dr.previous = fraction;
           }
-          bac = Math.max(0, bac + absorbed - elimPerStep);
-          if (bac > peakBac) peakBac = bac;
-          if (m === nowMin) currentBac = bac;
-          if (m >= nowMin) {
-            var offsetMin = m - nowMin;
-            if (offsetMin % 15 === 0) curve.push({ offsetMin: offsetMin, bac: bac });
-            if (soberMin === null && bac <= 0.001) {
-              soberMin = offsetMin;
-              if (offsetMin > 0 && offsetMin % 15 !== 0) curve.push({ offsetMin: offsetMin, bac: 0 });
-              break;
-            }
+          bac = Math.max(0, bac + absorbed - 0.015 / 60);
+          peakBac = Math.max(peakBac, bac);
+          if (m === 0) currentBac = bac;
+          if (m < 0) continue;
+          if (m % 5 === 0) curve.push({ offsetMin: m, bac: bac });
+          if (m >= lastAbsorption && bac === 0) {
+            soberMin = m;
+            if (m % 5) curve.push({ offsetMin: m, bac: 0 });
+            break;
           }
+          if (m === 14 * 60) soberMin = m + Math.ceil(bac * 60 / 0.015);
         }
-        if (soberMin === null && currentBac > 0.001) {
-          soberMin = Math.round((currentBac / 0.015) * 60);
-        }
-        if (!soberMin) soberMin = 0;
+        var tier = getBacTier(currentBac);
+        if (pending && currentBac < 0.005) tier = { label: 'Absorbing', color: '#FBBF24', bg: 'rgba(251,191,36,.14)', alert: false };
 
-        var soberAtLabel = 'Now';
+        var soberAtLabel = '—';
         if (soberMin > 0) {
           var sDt = new Date(nowMs + soberMin * 60000);
           soberAtLabel = formatTime(sDt.toISOString());
@@ -3285,7 +3292,7 @@
           soberAtLabel: soberAtLabel,
           drinksInWindow: drinksInWindow,
           usingDefault: usingDefault,
-          tier: getBacTier(currentBac),
+          tier: tier, pending: pending,
           curve: curve
         };
       }
@@ -5608,9 +5615,13 @@
           '</main>';
       }
 
+      function liveBacLabel(info) {
+        return info.pending && !info.currentBac ? '—' : info.currentBac.toFixed(3) + '%';
+      }
+
       function buildBacCurveSvg(bacInfo) {
         var pts = bacInfo.curve || [];
-        if (!pts.length || bacInfo.currentBac < 0.002) {
+        if (!pts.length || (!bacInfo.pending && bacInfo.currentBac < 0.002)) {
           return '<div class="bac-empty">Your timeline appears when the estimated BAC rises above baseline.</div>';
         }
         var w = 300, h = 76, padL = 6, padR = 6, padT = 10, padB = 18;
@@ -5693,7 +5704,7 @@
                   '</div>' +
                 '</div>' +
                 '<div style="text-align:right;flex-shrink:0;">' +
-                  '<div class="tabular" style="font-size:18px;font-weight:900;color:' + (b.currentBac > 0 ? b.tier.color : 'var(--text-secondary)') + ';">' + b.currentBac.toFixed(3) + '%</div>' +
+                  '<div class="tabular" style="font-size:18px;font-weight:900;color:' + (b.currentBac > 0 ? b.tier.color : 'var(--text-secondary)') + ';">' + liveBacLabel(b) + '</div>' +
                   '<div class="tabular" style="font-size:11px;color:var(--text-secondary);">' + (b.minutesToSober > 0 ? formatDurationShort(b.minutesToSober) : '—') + '</div>' +
                 '</div>' +
                 '<div class="crew-bac-bar" style="width:' + barW + '%;background:' + b.tier.color + ';"></div>' +
@@ -5718,13 +5729,13 @@
                       '<circle cx="76" cy="76" r="' + radius + '" fill="none" stroke="url(#bacRingG)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + dashOffset.toFixed(1) + '" style="transition:stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1);"/>' +
                     '</svg>' +
                     '<div class="bac-gauge-center">' +
-                      '<div class="bac-value-big">' + myBac.currentBac.toFixed(3) + '%</div>' +
+                      '<div class="bac-value-big">' + liveBacLabel(myBac) + '</div>' +
                       '<div class="bac-tier-pill" style="color:' + myBac.tier.color + ';background:' + myBac.tier.bg + ';">' + myBac.tier.label + '</div>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="bac-stats-row">' +
-                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Zero in</div><div class="bac-stat-val">' + (myBac.minutesToSober ? formatDurationShort(myBac.minutesToSober) : '—') + '</div></div>' +
+                  '<div class="bac-stat-box"><div class="bac-stat-lbl">Est. zero in</div><div class="bac-stat-val">' + (myBac.minutesToSober ? formatDurationShort(myBac.minutesToSober) : '—') + '</div></div>' +
                   '<div class="bac-stat-box"><div class="bac-stat-lbl">Est. zero</div><div class="bac-stat-val">' + myBac.soberAtLabel + '</div></div>' +
                   '<div class="bac-stat-box"><div class="bac-stat-lbl">Peak BAC</div><div class="bac-stat-val">' + myBac.peakBac.toFixed(3) + '%</div></div>' +
                 '</div>' +
@@ -5732,7 +5743,7 @@
                 (myBac.usingDefault
                   ? '<button type="button" class="btn btn-secondary btn-full bac-profile" data-action="open-settings">Add height &amp; weight</button>'
                   : '') +
-                '<div class="bac-disclaimer">Estimates depend on what you log. Never use them to decide whether to drive.</div>' +
+                '<div class="bac-disclaimer">Log at first sip. Live assumes 20 minutes per entry or an immediate shot. Tap a log to adjust. BAC can keep rising after you finish. Never use BAC estimates to decide whether to drive.</div>' +
               '</div>' +
             '</section>' +
             '<section class="section">' +
@@ -6189,7 +6200,12 @@
             '<div class="field-group"><div class="field-label">Per serving</div>' +
               strengthFields({ drinkName: d.drinkName, category: d.category, standardDrinkUnit: d.unitStd, volumeOzUnit: d.unitOz }, 'edit') + '</div>' +
             '<div class="field-group"><div class="field-label">Category</div><div class="pill-row">' + CATEGORIES.map(function (cat) { return '<button type="button" class="filter-pill ' + (d.category === cat ? 'active' : '') + '" data-action="sheet-cat" data-cat="' + cat + '">' + cat + '</button>'; }).join('') + '</div></div>' +
-            '<div class="field-group"><label class="field-label" for="el-dt">Date &amp; Time</label><input id="el-dt" class="input-box tabular" type="datetime-local" value="' + escapeHtml(d.dtLocal) + '" /></div>' +
+            '<div class="field-group"><label class="field-label" for="el-dt">First sip</label><input id="el-dt" class="input-box tabular" type="datetime-local" value="' + escapeHtml(d.dtLocal) + '" /></div>' +
+            '<div class="field-group"><label class="field-label" for="el-sip">Time to finish this entry</label>' +
+              '<select class="input-box" id="el-sip">' + ['', 0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180].map(function (mins) {
+                var label = mins === '' ? 'Auto · ' + (d.category === 'Shot' ? 'Right away' : '20 min') : mins ? mins + ' min' : 'Right away';
+                return '<option value="' + mins + '"' + (String(mins) === String(d.sipMinutes) ? ' selected' : '') + '>' + label + '</option>';
+              }).join('') + '</select><div class="entry-help">From first sip to last, across all servings. Only affects Live estimates.</div></div>' +
             '<div class="field-group"><label class="field-label" for="el-note">Optional Note</label><input id="el-note" class="input-box" type="text" maxlength="100" placeholder="Add a short note..." value="' + escapeHtml(d.note || '') + '" /></div>' +
             '<div style="display:flex;gap:10px;margin-top:18px;"><button type="button" class="btn btn-danger" data-action="delete-log" data-id="' + d.id + '">' + svgIcon('trash', 16) + '</button><button type="button" class="btn btn-primary btn-full" data-action="save-edit-log">Save Entry</button></div>';
         } else if (type === 'dayDetail') {
@@ -6455,7 +6471,7 @@
         var t = e.target;
         if (t.dataset.strength) { updateStrength(t.closest('.strength'), t.dataset.strength); return; }
         if (ui.sheet && ui.sheet.type === 'editLog') {
-          var field = { 'el-name': 'drinkName', 'el-note': 'note', 'el-dt': 'dtLocal' }[t.id];
+          var field = { 'el-name': 'drinkName', 'el-note': 'note', 'el-dt': 'dtLocal', 'el-sip': 'sipMinutes' }[t.id];
           if (field) ui.sheet.data[field] = t.value;
         }
         if (t.id === 'crew-name' && ui.sheet) ui.sheet.data.name = t.value;
@@ -6909,7 +6925,7 @@
                 type: 'editLog',
                 data: {
                   id: logObj.id, drinkName: logObj.drinkName, category: logObj.category, quantity: logObj.quantity,
-                  unitStd: perDrink(logObj),
+                  sipMinutes: logObj.sipMinutes == null ? '' : logObj.sipMinutes, unitStd: perDrink(logObj),
                   unitOz: precise((Number(logObj.volumeOz) || 12) / Math.max(1, Number(logObj.quantity) || 1)),
                   dtLocal: toLocalDateTimeInputValue(new Date(logObj.timestamp)), note: logObj.note || ''
                 }
@@ -6956,7 +6972,10 @@
               targetL.category = ed.category; targetL.quantity = ed.quantity;
               targetL.standardDrinks = precise(ed.quantity * ed.unitStd);
               targetL.volumeOz = precise(ed.quantity * ed.unitOz);
-              targetL.timestamp = parsedDt.toISOString(); targetL.loggedDateKey = toSessionDateKey(parsedDt);
+              var sipValue = document.getElementById('el-sip').value;
+              targetL.sipMinutes = sipValue === '' ? null : Number(sipValue);
+              if (toLocalDateTimeInputValue(new Date(targetL.timestamp)) !== document.getElementById('el-dt').value) targetL.timestamp = parsedDt.toISOString();
+              targetL.loggedDateKey = toSessionDateKey(parsedDt);
               targetL.note = (document.getElementById('el-note').value || '').trim();
               state.logs.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
               saveState();
