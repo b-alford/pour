@@ -3872,6 +3872,10 @@
         { name: 'Crown Royal Shot', cat: 'Shot', std: 1.0, oz: 1.5, aliases: ['crown royal', 'crown', 'crown shot'] },
         { name: 'Malibu Shot', cat: 'Shot', abv: 21, oz: 1.5, aliases: ['malibu', 'malibu coconut rum', 'malibu rum', 'malibu original', 'malibu shot'] },
         // Cocktails & Mixed Drinks
+        // Hash Can estimate: (2.5 oz spirits at 40% + 0.5 oz curaçao at 25%) / 0.6.
+        // Round to 1.9 US standard drinks. 12 oz includes the mixer, excluding ice.
+        { name: 'Cheba Hut Hash Can', cat: 'Cocktail', std: 1.9, oz: 12,
+          aliases: ['hash can', 'hashcan', 'cheba hut hashcan', 'cheba hashcan', 'chebahut hashcan', 'hashcan from cheba hut', 'hashcan at cheba hut'] },
         { name: 'Rum & Coke', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['rum & coke', 'rum and coke', 'rum n coke', 'rum coke', 'rumn coke', 'rum&coke', 'rum and diet', 'rum & diet', 'rum & cokes', 'rum and cokes', 'cuba libre'] },
         { name: 'Jack & Coke', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['jack & coke', 'jack and coke', 'jack n coke', 'jack coke', 'j&c', 'jack & diet', 'jack & cokes', 'jack and cokes'] },
         { name: 'Whiskey & Coke', cat: 'Cocktail', std: 1.2, oz: 8, aliases: ['whiskey & coke', 'whiskey and coke', 'whiskey coke', 'crown & coke', 'crown and coke'] },
@@ -3947,8 +3951,13 @@
         return prev[bl];
       }
 
+      // Preserve the cocktail name before stripping container words such as "can".
+      function normalizeHashCan(text) {
+        return text.replace(/\bhash[\s-]*cans?\b/gi, 'hashcan');
+      }
+
       function matchCanonicalDrink(rawPhrase, isShot) {
-        var norm = String(rawPhrase || '').toLowerCase()
+        var norm = normalizeHashCan(String(rawPhrase || '')).toLowerCase()
           .replace(/['’]/g, '')
           .replace(/\b(cans?|bottles?|glasses?|cups?|pints?|tallboys?|of|some|more|another)\b/g, ' ')
           .replace(/\s+&\s+/g, ' & ')
@@ -4106,7 +4115,9 @@
             (key === 'abv' ? 'max="100" ' : '') + 'data-strength="' + key + '" value="' + escapeHtml(value) + '"></label>';
         }
         return '<div class="strength" data-item="' + index + '">' +
-          (item.category === 'Shot' || item.estimated ? '<div class="proof-caption"><strong></strong>Check bottle label</div>' + proofOptions : '') +
+          (item.drinkName === 'Cheba Hut Hash Can' ?
+            '<div class="entry-help" style="grid-column:1/-1;margin:0">Cheba Hut · Estimated pour. Adjust if your bartender confirms a different strength.</div>' :
+          item.category === 'Shot' || item.estimated ? '<div class="proof-caption"><strong></strong>Check bottle label</div>' + proofOptions : '') +
           field('US fl oz', 'oz', item.volumeOzUnit) + field('ABV %', 'abv', pct) +
           field('Std / drink', 'std', item.standardDrinkUnit) +
           '<button type="button" class="zero-btn" data-action="zero-strength">0% · NA</button>' +
@@ -5113,7 +5124,7 @@
 
       function getDrinkSuggestions(rawText) {
         var parts = extractTrailingChunk(rawText);
-        var q = (parts.query || '').trim().toLowerCase();
+        var q = normalizeHashCan(parts.query || '').trim().toLowerCase();
         if (!q || q.length < 1) return [];
         // Don't suggest while user is typing trailing strength modifiers like "at 8%" or "16 oz"
         if (/\b(?:oz|abv|std|%|ml|pint|can|bottle)\b/i.test(q)) return [];
