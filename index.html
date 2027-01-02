@@ -2682,6 +2682,55 @@
     #update-banner strong { flex: 1; font-size: 14px; line-height: 1.25; }
     #update-banner .btn, #check-updates { padding: 8px 12px; min-height: 42px; font-size: 13px; }
     #update-banner:not([hidden]) + #app .top-header { position: static; padding-top: 12px; }
+    /* Birthday stationery */
+    .birthday-theme {
+      --grad-primary: linear-gradient(115deg, #ae365e, #a44334);
+      --text-secondary: #d7c1ce;
+      --border-subtle: #ffbe8633;
+      background: radial-gradient(ellipse at 70% 6%, #51203c, transparent 31rem), #100b16;
+    }
+    .birthday-theme .top-header, .birthday-theme .bottom-nav { background: #21101eea; }
+    .birthday-theme .header-title, .birthday-theme .nav-tab.active { color: #ffdb95; }
+    .birthday-theme .nav-indicator { background: #ffcc72; }
+    .birthday-theme .log-hero-card { background: linear-gradient(140deg, #351c32, #180f20); border-color: #ffbb8360; }
+    .birthday-ring { outline: 2px solid #ffd074; box-shadow: 0 0 12px #ff986447; }
+    .birthday-card {
+      display: grid;
+      grid-template-columns: 1fr 31%;
+      align-items: center;
+      gap: 8px;
+      background: radial-gradient(circle at 83% 36%, #93434e, transparent 43%), linear-gradient(120deg,#34132e,#65243e);
+      border: 1px solid #ffce963f;
+      border-radius: 20px;
+      padding: 17px 14px 15px 18px;
+      margin-bottom: 16px;
+      color: #ffefd7;
+      overflow-wrap: anywhere;
+    }
+    .birthday-card h2 { font: italic 700 clamp(23px,6vw,30px)/1.06 Georgia,serif; letter-spacing: -.03em; margin: 7px 0 10px; }
+    .birthday-card .eyebrow { color: #ffcf87; font-size: 10px; }
+    .birthday-card button {
+      border: 0; background: #ffe1a8; border-radius: 20px; color: #51172c;
+      font-size: 13px; font-weight: 700; min-height: 40px; padding: 7px 14px; cursor: pointer;
+    }
+    .birthday-card button:disabled { background: #ffffff19; color: #ffe1a8; cursor: default; }
+    .birthday-card p { grid-column: 1/-1; margin: 2px 0 0; color: #ffe0d6; font-size: 13px; }
+    .birthday-card svg { width: 100%; overflow: visible; }
+    .birthday-card.wished .candle-flame { opacity: 0; }
+    .birthday-card.wished .cake-stars { fill: #fffbe4; }
+    @media (prefers-reduced-motion: no-preference) {
+      .candle-flame { transform-box: fill-box; transform-origin: center bottom; animation: flicker .85s ease-in-out infinite alternate; }
+      .birthday-card .cake-stars { animation: glint 1.8s ease-in-out infinite alternate; }
+      @keyframes flicker { to { transform: skewX(8deg) scaleY(.83); } }
+      @keyframes glint { to { opacity: .55; } }
+    }
+    .birthday-edit { width: 100%; text-align: left; color: #ffdfa3; cursor: pointer; }
+    .birthday-date { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .birthday-date select { font-size: 16px; margin-top: 5px; }
+    .birthday-group { display: flex; align-items: center; gap: 10px; min-height: 44px; overflow-wrap: anywhere; }
+    .birthday-group input { width: 19px; height: 19px; flex-shrink: 0; accent-color: #dc5590; }
+    .birthday-soon { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
+    .birthday-soon small { display: block; color: #ffc880; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -3092,6 +3141,7 @@
       function renderAvatarHtml(user, extraClass, extraStyle) {
         var u = user || { monogram: 'PR', avatarColor: 'slate', displayName: 'Member' };
         var cls = 'avatar av-' + escapeHtml(u.avatarColor || 'slate') + (extraClass ? ' ' + extraClass : '');
+        if (birthdayIn(sharedDate(getActiveGroup(), u.id)) === 0) cls += ' birthday-ring';
         var st = extraStyle ? ' style="' + extraStyle + '"' : '';
         if (u.avatarPhoto) {
           return '<div class="' + cls + '"' + st + '><img class="avatar-img" src="' + escapeHtml(u.avatarPhoto) + '" alt="' + escapeHtml(u.displayName || '') + '" /></div>';
@@ -3498,7 +3548,7 @@
           // 2. Members listener
           var u2 = grpRef.collection('members').onSnapshot(function (snap) {
             if (state.isDemo || self.activeCode !== code) return;
-            var changed = false;
+            var changed = readCelebrations(group, snap);
             snap.forEach(function (doc) {
               var m = doc.data();
               if (!m || !m.id) return;
@@ -3708,6 +3758,7 @@
               }
             }
             if (memSnap) {
+              readCelebrations(group, memSnap);
               memSnap.forEach(function (doc) {
                 var m = doc.data();
                 if (!m || !m.id || m.id === state.currentUserId) return;
@@ -4218,6 +4269,181 @@
 
       function visibleMember(group, id) {
         return group.memberIds.includes(id) && !(group.hiddenIds || []).includes(id);
+      }
+
+      // Use the local calendar, independent of the night rollover. Only store MM-DD.
+      function validBirthday(value) {
+        if (typeof value !== 'string' || !/^\d\d-\d\d$/.test(value)) return false;
+        var month = Number(value.slice(0, 2)), day = Number(value.slice(3));
+        return month >= 1 && month <= 12 && day >= 1 && day <= new Date(2000, month, 0).getDate();
+      }
+
+      function birthdayIn(value) {
+        if (!validBirthday(value)) return Infinity;
+        var date = new Date();
+        for (var i = 0; i <= 7; i++) {
+          var key = toLocalDateKey(date).slice(5);
+          if (key === value || (value === '02-29' && key === '02-28' && new Date(date.getFullYear(), 1, 29).getMonth() !== 1)) return i;
+          date.setDate(date.getDate() + 1);
+        }
+        return Infinity;
+      }
+
+      function sharedDate(g, id) {
+        return g && visibleMember(g, id) && g.birthdays && g.birthdays[id] || '';
+      }
+
+      // Keep each group's published birthdays and candles separate from private profiles.
+      function readCelebrations(group, snapshot) {
+        var birthdays = {}, candles = {};
+        snapshot.forEach(function (doc) {
+          var member = doc.data();
+          if (!member || !member.id) return;
+          if (validBirthday(member.birthday)) birthdays[member.id] = member.birthday;
+          if (member.candles) candles[member.id] = member.candles;
+        });
+        var changed = JSON.stringify(group.birthdays) !== JSON.stringify(birthdays) ||
+          JSON.stringify(group.candles) !== JSON.stringify(candles);
+        group.birthdays = birthdays;
+        group.candles = candles;
+        return changed;
+      }
+
+      function cakeArt() {
+        return '<svg viewBox="0 0 112 122" aria-hidden="true">' +
+          '<path class="cake-stars" fill="#ffdf88" d="M15 17l2 9 7 2-7 2-2 9-2-9-7-2 7-2z M94 4l2 9 7 2-7 2-2 9-2-9-7-2 7-2z M102 43l2 5 5 2-5 1-2 6-1-6-5-1 5-2z"/>' +
+          '<ellipse cx="56" cy="102" rx="52" ry="13" fill="#451732"/><ellipse cx="56" cy="98" rx="52" ry="13" fill="#ffb07b"/>' +
+          '<path fill="#f76b8d" d="M14 61h84v33c0 15-84 15-84 0z"/><path fill="none" stroke="#ffcd9b" stroke-width="6" d="M14 83c0 14 84 14 84 0"/>' +
+          '<path fill="#ffe7ca" d="M14 60h84v15q-7 9-12 0t-12 0v6a5 5 0 0 1-10 0q-2-9-9-4t-12-2q-8-4-9 5a5 5 0 0 1-10 0v-5q-2-7-10-3z"/>' +
+          '<ellipse cx="56" cy="60" rx="42" ry="12" fill="#fff4db"/>' +
+          [34,56,78].map(function (x, i) {
+            return '<g transform="translate(' + x + ' ' + (i === 1 ? 0 : 7) + ')">' +
+              '<rect x="-4" y="28" width="8" height="27" rx="2" fill="#af78c9"/><path stroke="#ffe4ff" stroke-width="3" d="M-4 39l8-6m-8 16l8-6"/>' +
+              '<path class="candle-flame" fill="#ffdc72" d="M0 26Q-11 24 1 7Q13 24 0 26Z"/></g>';
+          }).join('') + '</svg>';
+      }
+
+      function candleNames(g, id) {
+        if (!g || !g.candles || birthdayIn(sharedDate(g, id)) !== 0) return [];
+        return g.memberIds.filter(function (sender) {
+          return visibleMember(g, sender) && g.candles[sender] && g.candles[sender][id] === toLocalDateKey(new Date());
+        }).map(function (sender) { return getUserById(sender).displayName; });
+      }
+
+      function birthdayCard(user, group, preview) {
+        var mine = user.id === state.currentUserId;
+        var names = preview ? [] : candleNames(group, user.id);
+        var sent = group && group.candles && group.candles[state.currentUserId];
+        var lit = sent && sent[user.id] === toLocalDateKey(new Date());
+        var wished = !preview && mine && ui.wishDate === toLocalDateKey(new Date());
+        return '<section class="birthday-card' + (wished ? ' wished' : '') + '"><div>' +
+          '<div class="eyebrow">' + (preview ? 'Birthday preview' : mine ? 'Your day' : 'Crew birthday') + '</div>' +
+          '<h2>Happy birthday,<br>' + escapeHtml(user.displayName) + '!</h2>' +
+          (mine ? '<button type="button" data-action="make-wish">' + (wished ? 'Relight candles' : 'Make a wish') + '</button>' :
+            '<button type="button" data-action="light-candle" data-id="' + escapeHtml(user.id) + '"' +
+            (lit ? ' disabled>Candle lit' : '>Light a candle') + '</button>') +
+          '</div>' + cakeArt() +
+          (names.length ? '<p>✦ ' + escapeHtml(names.join(', ')) + (names.length === 1 ? ' lit a candle.' : ' lit candles.') + '</p>' : '') +
+          '</section>';
+      }
+
+      function birthdayFeed(group) {
+        return group.memberIds.map(function (id) {
+          return { user: getUserById(id), days: birthdayIn(sharedDate(group, id)) };
+        }).filter(function (b) { return b.user.id && b.days <= 7; })
+          .sort(function (a, b) { return a.days - b.days; })
+          .map(function (b) {
+            if (!b.days) return birthdayCard(b.user, group, false);
+            return '<div class="card-compact birthday-soon"' + memberLink(b.user) + '>' + renderAvatarHtml(b.user) +
+              '<span><small>Birthday ' + (b.days === 1 ? 'tomorrow' : 'in ' + b.days + ' days') + '</small>' +
+              escapeHtml(b.user.displayName) + '</span></div>';
+          }).join('');
+      }
+
+      function birthdaySettings() {
+        var me = getCurrentUser(), value = me.birthday || '';
+        function options(items, selected) {
+          return items.map(function (name, i) {
+            return '<option value="' + pad2(i + 1) + '"' + (pad2(i + 1) === selected ? ' selected' : '') + '>' + name + '</option>';
+          }).join('');
+        }
+        return '<div class="sheet-header"><h2 class="sheet-title">Birthday</h2><button type="button" class="icon-btn" data-action="close-sheet" aria-label="Close">' + svgIcon('x', 18) + '</button></div>' +
+          birthdayCard(me, null, true) +
+          '<div class="birthday-date"><label>Month<select class="input-box" id="birthday-month"><option value="">Month</option>' +
+          options(MONTH_FULL, value.slice(0, 2)) + '</select></label><label>Day<select class="input-box" id="birthday-day"><option value="">Day</option>' +
+          options(Array.from({ length: 31 }, function (_, i) { return i + 1; }), value.slice(3)) + '</select></label></div>' +
+          '<div class="entry-help">Your theme starts at midnight local time. February 29 birthdays fall on February 28 in other years.</div>' +
+          '<div class="divider"></div><div class="eyebrow">Share with</div>' +
+          '<p class="entry-help">Private by default. Selected groups can see your month and day, get a week of reminders in Feed and light a candle on your birthday.</p>' +
+          state.groups.map(function (g, i) {
+            if (!g.memberIds.includes(me.id)) return '';
+            return '<label class="birthday-group"><input type="checkbox" data-birthday-group="' + i + '"' +
+              (sharedDate(g, me.id) ? ' checked' : '') + '>' + escapeHtml(g.name) + '</label>';
+          }).join('') +
+          '<button type="button" class="btn btn-primary btn-full" data-action="save-birthday">Save birthday</button>' +
+          (value ? '<button type="button" class="btn btn-ghost btn-full" data-action="clear-birthday">Remove birthday</button>' : '');
+      }
+
+      async function saveBirthday(clear) {
+        var me = getCurrentUser();
+        var value = clear ? '' : document.getElementById('birthday-month').value + '-' + document.getElementById('birthday-day').value;
+        if (!clear && !validBirthday(value)) { showNotice('Choose a valid month and day.'); return; }
+        var changes = [];
+        document.querySelectorAll('[data-birthday-group]').forEach(function (box) {
+          var g = state.groups[Number(box.dataset.birthdayGroup)];
+          var next = box.checked ? value : '';
+          if (sharedDate(g, me.id) !== next) changes.push({ group: g, next: next });
+        });
+        if (changes.length && !state.isDemo) {
+          if (!CloudSync.ready || !navigator.onLine) { showNotice('Connect to change birthday sharing.'); return; }
+          var sheet = ui.sheet;
+          try {
+            var batch = CloudSync.db.batch();
+            changes.forEach(function (change) {
+              var ref = CloudSync.db.collection('groups').doc(change.group.inviteCode).collection('members').doc(me.id);
+              batch.update(ref, { birthday: change.next || null });
+            });
+            await batch.commit();
+          } catch (err) { showNotice('Sharing could not be updated. Please try again.'); return; }
+        }
+        changes.forEach(function (change) {
+          var g = change.group;
+          if (!g.birthdays) g.birthdays = {};
+          if (change.next) g.birthdays[me.id] = change.next;
+          else delete g.birthdays[me.id];
+        });
+        me.birthday = value;
+        saveState();
+        if (!sheet || ui.sheet === sheet) ui.sheet = null;
+        render();
+        if (!StorageService.saveFailed) showNotice(clear ? 'Birthday removed' : 'Birthday saved');
+      }
+
+      function birthdayBurst(el) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var rect = el.closest('.birthday-card').querySelector('svg').getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 4, 44);
+      }
+
+      async function lightCandle(el) {
+        var g = getActiveGroup(), id = el.dataset.id, sender = state.currentUserId;
+        if (!g || id === sender || birthdayIn(sharedDate(g, id)) !== 0) return;
+        var today = toLocalDateKey(new Date());
+        if (!g.candles) g.candles = {};
+        if (g.candles[sender] && g.candles[sender][id] === today) return;
+        el.disabled = true;
+        birthdayBurst(el);
+        var next = Object.assign({}, g.candles[sender]);
+        next[id] = today;
+        if (!state.isDemo) {
+          try {
+            if (!CloudSync.ready || !navigator.onLine) throw Error('Offline');
+            await CloudSync.db.collection('groups').doc(g.inviteCode).collection('members').doc(sender)
+              .set({ candles: next }, { merge: true });
+          } catch (err) { el.disabled = false; showNotice('Could not light a candle. Check your connection.'); return; }
+        }
+        g.candles[sender] = next;
+        saveState(); refreshFromCloud();
       }
 
       function groupControls(group) {
@@ -5294,6 +5520,7 @@
 
         return '' +
           '<main class="main-view">' +
+            (birthdayIn(getCurrentUser().birthday) === 0 ? birthdayCard(getCurrentUser(), getActiveGroup(), false) : '') +
             nyeBannerHtml +
             sessionStripHtml +
             /* Minimal Quick-Log Input */
@@ -5626,6 +5853,7 @@
 
         return '' +
           '<main class="main-view">' +
+            birthdayFeed(group) +
             crewStripHtml +
             '<div class="segmented" style="margin-bottom:14px;">' +
               '<button type="button" class="seg-btn ' + (ui.feedSub === 'activity' ? 'active' : '') + '" data-action="feed-sub" data-sub="activity">Activity</button>' +
@@ -5733,6 +5961,7 @@
             (user.avatarPhoto ? '<img class="member-photo" alt="" src="' + escapeHtml(user.avatarPhoto) + '">' : '') +
             renderAvatarHtml(user) +
             '<h2 id="member-name">' + escapeHtml(user.displayName) + '</h2>' +
+            (birthdayIn(sharedDate(group, id)) === 0 ? '<div style="color:#ffcf87;font-weight:700">✦ Birthday today ✦</div>' : '') +
             '<small>Shared with ' + escapeHtml(group.name) + '</small>' +
           '</header>' +
           '<div class="member-content"><div class="segmented" role="group" aria-label="Profile date range">' +
@@ -5950,7 +6179,9 @@
         if (!ui.sheet) return '';
         var type = ui.sheet.type, d = ui.sheet.data || {}, content = '';
 
-        if (type === 'editLog') {
+        if (type === 'birthday') {
+          content = birthdaySettings();
+        } else if (type === 'editLog') {
           content = '' +
             '<div class="sheet-header"><h2 class="sheet-title">Edit Entry</h2><button type="button" class="icon-btn" data-action="close-sheet" aria-label="Close">' + svgIcon('x', 18) + '</button></div>' +
             '<div class="field-group"><label class="field-label" for="el-name">Drink Name</label><input id="el-name" class="input-box" type="text" value="' + escapeHtml(d.drinkName) + '" /></div>' +
@@ -6027,6 +6258,9 @@
           var user = getCurrentUser(), group = getActiveGroup();
           content = '' +
             '<div class="sheet-header"><h2 class="sheet-title">Settings</h2><button type="button" class="icon-btn" data-action="close-sheet" aria-label="Close">' + svgIcon('x', 18) + '</button></div>' +
+            '<button class="card-compact roster-row birthday-edit" type="button" data-action="open-birthday"><span>✦ Birthday<small>' +
+              (validBirthday(user.birthday) ? MONTH_FULL[Number(user.birthday.slice(0, 2)) - 1] + ' ' + Number(user.birthday.slice(3)) :
+              'Preview your theme and choose who sees it') + '</small></span>' + svgIcon('chevronRight', 16) + '</button>' +
             '<div class="eyebrow" style="margin-bottom:10px;">Profile &amp; Live BAC</div>' +
             '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">' +
               '<button type="button" class="avatar-upload-btn" data-action="trigger-set-photo" aria-label="Change profile photo">' +
@@ -6144,7 +6378,7 @@
             ? '<div id="ptr-shimmer" class="ptr-shimmer-bar' + (ui.ptrRefreshing ? ' is-active' : '') + '" aria-hidden="true"></div>' +
               '<div class="ptr-anchor" aria-hidden="true"><div id="ptr-pill" class="ptr-pill' + (ui.ptrRefreshing ? ' is-refreshing' : '') + '"><span class="ptr-spinner"></span><span id="ptr-label">' + (ui.ptrRefreshing ? 'Refreshing…' : 'Pull to refresh') + '</span></div></div>'
             : '';
-          root.innerHTML = '<div class="app-shell">' + hdrHtml + ptrHtml + tabView + renderBottomNav() + '</div>' + renderSheet() + renderWrappedStoryModal() + renderToast();
+          root.innerHTML = '<div class="app-shell' + (birthdayIn(getCurrentUser().birthday) === 0 ? ' birthday-theme' : '') + '">' + hdrHtml + ptrHtml + tabView + renderBottomNav() + '</div>' + renderSheet() + renderWrappedStoryModal() + renderToast();
           ui.tabTransition = '';
         }
 
@@ -6797,6 +7031,17 @@
             shareOrCopy("Pour · NYE '26 Recap", txtN, "NYE '26 recap copied!");
             break;
           }
+          case 'open-birthday': ui.sheet = { type: 'birthday', data: {} }; render(); break;
+          case 'save-birthday': saveBirthday(false); break;
+          case 'clear-birthday': saveBirthday(true); break;
+          case 'light-candle': lightCandle(el); break;
+          case 'make-wish': {
+            var wished = el.closest('.birthday-card').classList.toggle('wished');
+            if (wished) birthdayBurst(el);
+            el.textContent = wished ? 'Relight candles' : 'Make a wish';
+            if (!ui.sheet) ui.wishDate = wished ? toLocalDateKey(new Date()) : '';
+            break;
+          }
           case 'open-settings': ui.sheet = { type: 'settings', data: {} }; render(); break;
           case 'open-group-action': ui.sheet = { type: 'groupAction', data: {} }; render(); break;
           case 'close-sheet': ui.sheet = null; render(); break;
@@ -6970,8 +7215,17 @@
         }
       }
 
+      var birthdayDay = toLocalDateKey(new Date());
+      function checkBirthdayDay() {
+        var today = toLocalDateKey(new Date());
+        if (today === birthdayDay) return;
+        birthdayDay = today;
+        refreshFromCloud();
+      }
+
       function resumePour() {
         if (document.hidden) return;
+        checkBirthdayDay();
         flushCloudRefresh();
         checkUpdates(false);
       }
@@ -7051,6 +7305,7 @@
         if (subEl) subEl.textContent = info.sub;
       }, 1000);
       setInterval(function () {
+        checkBirthdayDay();
         if (ui.tab === 'live' && !ui.sheet && !ui.wrappedDeck) refreshFromCloud();
       }, 30000);
     })();
